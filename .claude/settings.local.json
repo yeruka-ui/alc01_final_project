@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --check js/data.js)",
+      "Bash(node --check js/scenes.js)",
+      "Bash(node --check js/engine.js)",
+      "Bash(node --check js/app.js)",
+      "Bash(node -e ' *)",
+      "WebFetch(domain:maximatherapy.com)",
+      "WebSearch",
+      "Bash(curl -v -H \"User-Agent: Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/125.0.0.0 Safari/537.36\" \"https://maximatherapy.com/programs/0-to-3\")",
+      "Bash(curl -L -H \"User-Agent: Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) Chrome/125.0.0.0 Safari/537.36\" \"https://maximatherapy.com/programs/0-to-3/\")",
+      "Bash(python3 -c \"import sys; content = sys.stdin.read\\(\\); print\\(content[0:30000]\\)\")",
+      "Bash(node --check D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\demos.js)",
+      "Bash(node --check D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\story.js)",
+      "Bash(node --check D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\scenes.js)",
+      "Bash(node --check D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\data.js)",
+      "PowerShell(node --check \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\demos.js\"; node --check \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\story.js\"; node --check \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\scenes.js\"; node --check \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\data.js\")",
+      "PowerShell(node --check \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\\\\js\\\\tutorials.js\")",
+      "Bash(dir /s /b)",
+      "PowerShell(cd \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\"; Get-ChildItem -Recurse -File | Select-Object FullName | ForEach-Object { $_.FullName })",
+      "PowerShell(cd \"D:\\\\franc\\\\ruka_learns\\\\ALGO_FINAL_PROJECT\"; Get-ChildItem -Recurse | Select-Object FullName, PSIsContainer | Where-Object {$_.PSIsContainer} | Select-Object -ExpandProperty FullName)"
+    ]
+  }
+}
