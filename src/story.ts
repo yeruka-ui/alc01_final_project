@@ -359,7 +359,10 @@ function showLine(): void {
     if (!isNarr && line.side) {
       wrapEl.classList.add(`char-${line.side}`);
     } else {
-      wrapEl.style.top = '';
+      wrapEl.style.top        = '';
+      wrapEl.style.left       = '';
+      wrapEl.style.transform  = '';
+      wrapEl.style.marginLeft = '';
     }
   }
 
@@ -436,14 +439,18 @@ function positionBubble(wrapEl: HTMLElement, char: typeof CHARACTERS[string], zo
     if (!wrapEl) return;
 
     let headVY: number | undefined;
+    let slotMidX: number | undefined;
+
     if (slot) {
+      const sr  = slot.getBoundingClientRect();
+      slotMidX  = sr.left + sr.width * 0.5;
+
       const emoji = slot.querySelector('.char-emoji') as HTMLElement | null;
       const img   = slot.querySelector('img.char-img') as HTMLImageElement | null;
       if (emoji) {
         const er = emoji.getBoundingClientRect();
         headVY = er.top + er.height * 0.2;
       } else if (img && img.naturalHeight > 0) {
-        const sr  = slot.getBoundingClientRect();
         const nat = img.naturalWidth / img.naturalHeight;
         const slt = sr.width / sr.height;
         let imgH: number, imgTop: number;
@@ -463,6 +470,14 @@ function positionBubble(wrapEl: HTMLElement, char: typeof CHARACTERS[string], zo
     const bubbleH  = wrapEl.offsetHeight || 120;
     const targetVY = headVY - bubbleH - 18;
     wrapEl.style.top = `${Math.max(targetVY, 56)}px`;
+
+    if (slotMidX !== undefined && !isNaN(slotMidX)) {
+      const halfW    = (wrapEl.offsetWidth || 540) * 0.5;
+      const clampedX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, slotMidX));
+      wrapEl.style.left      = `${clampedX}px`;
+      wrapEl.style.transform = 'translateX(-50%)';
+      wrapEl.style.marginLeft = '0';
+    }
   });
 
   run();

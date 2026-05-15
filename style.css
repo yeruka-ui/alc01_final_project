@@ -764,9 +764,8 @@ body {
 .zone-dialog-wrap.char-right {
   bottom: auto;
   top: 60px;           /* JS overrides this via positionBubble() */
-  left: 50%;
+  left: 50%;           /* JS overrides this via positionBubble() */
   transform: translateX(-50%);
-  margin-left: calc(var(--sub-w) / 2);
   width: min(540px, 56vw);
   max-width: 540px;
   pointer-events: auto;
