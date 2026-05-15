@@ -29,6 +29,7 @@ function Story_init() {
   setupZonePins();
   setupScrollHint();
   setupReplay();
+  setupMapButton();
 }
 
 /* ── Lenis ───────────────────────────────────────────────────── */
@@ -233,17 +234,39 @@ function setupZonePins() {
 
   /* Click anywhere to advance */
   document.addEventListener('click', e => {
+    if (isOverworldOpen()) return;
     if (waitingInput) return;
     /* Ignore clicks on quiz opts, demo overlay, buttons */
-    if (e.target.closest('#demo-overlay, .quiz-opt, .quiz-continue, .algo-demo-btn, #replay-btn')) return;
+    if (e.target.closest('#demo-overlay, .quiz-opt, .quiz-continue, .algo-demo-btn, #replay-btn, #map-btn')) return;
     advance();
   });
 
   document.addEventListener('keydown', e => {
+    if (isOverworldOpen()) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (!waitingInput) advance();
     }
+  });
+}
+
+/* ── Overworld helpers (used by map button + Overworld callbacks) ── */
+function isOverworldOpen() {
+  const s = document.getElementById('overworld-screen');
+  return s && s.style.display !== 'none';
+}
+
+function scrollToZone(zoneId) {
+  const el = $id('zone-' + zoneId);
+  if (!el || !lenis) return;
+  lenis.scrollTo(el, { duration: 1.3, easing: t => 1 - Math.pow(1 - t, 3) });
+}
+
+function setupMapButton() {
+  const btn = $id('map-btn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    if (typeof Overworld !== 'undefined') Overworld.show(true);
   });
 }
 
@@ -624,35 +647,45 @@ function esc(s) {
 /* ================================================================
    LOADING SCREEN BOOTSTRAP
 ================================================================ */
+
+/* Called by Overworld when the player presses Start on a level node */
+function startStory() {
+  $id('hud').style.display        = '';
+  $id('sub-track').style.display  = '';
+  $id('scroll-hint').style.display = '';
+
+  Story_init();
+
+  const dockMeta = ZONE_ORDER.find(z => z.id === 'dock');
+  if (dockMeta) {
+    currentZone = 'dock';
+    lineIndex   = 0;
+    scene       = SCENES['dock'] || [];
+    updateHUD(dockMeta);
+    const bubble = $id('dock-bubble');
+    if (bubble) {
+      bubble.classList.add('visible');
+      setTimeout(showLine, 300);
+    }
+  }
+  ScrollTrigger.refresh();
+}
+
 document.getElementById('start-btn')?.addEventListener('click', () => {
   const loadScreen = $id('loading-screen');
   loadScreen.classList.add('out');
 
   setTimeout(() => {
     loadScreen.style.display = 'none';
-    $id('hud').style.display       = '';
-    $id('sub-track').style.display = '';
-    $id('scroll-hint').style.display = '';
 
-    /* Init smooth scroll + pins */
-    Story_init();
-
-    /* Kick off the dock zone immediately (it's already in view) */
-    const dockMeta = ZONE_ORDER.find(z => z.id === 'dock');
-    if (dockMeta) {
-      currentZone = 'dock';
-      lineIndex   = 0;
-      scene       = SCENES['dock'] || [];
-      updateHUD(dockMeta);
-      const dockWrap = document.querySelector('.zone-dialog-wrap[data-zone="dock"]');
-      if (dockWrap) dockWrap.classList.add('active-zone');
-      const bubble = $id('dock-bubble');
-      if (bubble) {
-        bubble.classList.add('visible');
-        setTimeout(showLine, 300);
-      }
+    /* Show the overworld map — Overworld.onPressStart() calls startStory() */
+    const owScreen = $id('overworld-screen');
+    if (owScreen && typeof Overworld !== 'undefined') {
+      owScreen.style.display = '';
+      Overworld.init();
+    } else {
+      /* Fallback: skip straight to story */
+      startStory();
     }
-
-    ScrollTrigger.refresh();
   }, 700);
 });

@@ -38,6 +38,7 @@
     <div id="hud-zone">The Dock</div>
   </div>
   <div id="hud-right">
+    <button id="map-btn" title="Open Level Map">🗺 Map</button>
     <div id="creature-log">
       <div class="badge" data-c="crabs"   title="Two Arguing Crabs">🦀</div>
       <div class="badge" data-c="turtle"  title="Lolo Pagong">🐢</div>
@@ -46,6 +47,38 @@
       <div class="badge" data-c="octopus" title="Goyo the Octopus">🐙</div>
       <div class="badge" data-c="fish"    title="Fish Parade">🐟</div>
       <div class="badge" data-c="whales"  title="Two Deep-Sea Whales">🐋</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERWORLD MAP SCREEN ────────────────────────────────────────── -->
+<div id="overworld-screen" style="display:none">
+  <!-- Back to Story button — only visible in overlay mode -->
+  <button id="ow-close-btn" style="display:none">← Back to Story</button>
+  <canvas id="ow-canvas"></canvas>
+
+  <!-- Level Preview Panel (shown when sub rests on a node + Space/Enter) -->
+  <div id="lp-panel" style="display:none">
+    <div id="lp-card">
+      <div id="lp-header">
+        <div id="lp-depth">0m</div>
+        <h2 id="lp-name">Zone Name</h2>
+      </div>
+      <div id="lp-info">
+        <div class="lp-row">
+          <span class="lp-label">Best Score</span>
+          <span id="lp-score" class="lp-value">—</span>
+        </div>
+        <div class="lp-row">
+          <span class="lp-label">Status</span>
+          <span id="lp-status" class="lp-value">Not yet started</span>
+        </div>
+      </div>
+      <div id="lp-actions">
+        <button id="lp-start-btn">▶ Start</button>
+        <button id="lp-close-btn">✕ Close</button>
+      </div>
+      <p class="lp-hint"><kbd>Space</kbd> / <kbd>Enter</kbd> to dive in &nbsp;·&nbsp; <kbd>Esc</kbd> to close</p>
     </div>
   </div>
 </div>
@@ -412,6 +445,7 @@
 <script src="js/data.js"></script>
 <script src="js/demos.js"></script>
 <script src="js/tutorials.js"></script>
+<script src="js/overworld.js"></script>
 <script src="js/story.js"></script>
 </body>
 </html>
