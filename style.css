@@ -1525,3 +1525,233 @@ body {
   .zone-dialog-wrap, .zone-algo-panel, .zone-quiz-panel { max-width: 100%; }
   #demo-modal { border-radius: 14px; }
 }
+
+/* ================================================================
+   OVERWORLD MAP SCREEN
+================================================================ */
+
+/* ── Screen container ──────────────────────────────────────── */
+#overworld-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: #000008;
+  overflow: hidden;
+}
+
+#overworld-screen.ow-out {
+  animation: ow-fade-out 0.52s ease forwards;
+}
+
+@keyframes ow-fade-out {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.97); }
+}
+
+#ow-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Level Preview Panel ───────────────────────────────────── */
+#lp-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,4,18,0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#lp-card {
+  background: rgba(4,14,38,0.94);
+  border: 1.5px solid rgba(0,210,255,0.22);
+  border-radius: 22px;
+  padding: 38px 48px 30px;
+  min-width: 300px;
+  max-width: 430px;
+  width: 90vw;
+  text-align: center;
+  box-shadow: 0 0 70px rgba(0,140,255,0.14), 0 12px 40px rgba(0,0,0,0.70);
+  animation: lp-card-in 0.26s cubic-bezier(.22,.68,0,1.2) both;
+}
+
+@keyframes lp-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* ── Panel header ──────────────────────────────────────────── */
+#lp-header {
+  margin-bottom: 26px;
+}
+
+#lp-depth {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--node-color, #00e5ff);
+  border: 1px solid rgba(0,210,255,0.28);
+  border-radius: 20px;
+  padding: 3px 13px;
+  margin-bottom: 11px;
+}
+
+#lp-name {
+  font-family: var(--font-title);
+  font-size: 1.85rem;
+  color: #fff;
+  line-height: 1.1;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+
+/* ── Info rows ─────────────────────────────────────────────── */
+#lp-info {
+  border-top: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding: 16px 0;
+  margin-bottom: 26px;
+}
+
+.lp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+}
+.lp-row:last-child { margin-bottom: 0; }
+
+.lp-label { color: rgba(255,255,255,0.38); }
+.lp-value { color: rgba(255,255,255,0.88); font-weight: 700; }
+
+/* ── Action buttons ────────────────────────────────────────── */
+#lp-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+#lp-start-btn {
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: #021525;
+  background: var(--node-color, #00e5ff);
+  border: none;
+  border-radius: 50px;
+  padding: 12px 36px;
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s, filter 0.14s;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+}
+#lp-start-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 28px rgba(0,229,255,0.38);
+  filter: brightness(1.08);
+}
+#lp-start-btn:active { transform: translateY(0) scale(0.97); }
+
+#lp-close-btn {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.48);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50px;
+  padding: 12px 22px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+#lp-close-btn:hover {
+  background: rgba(255,255,255,0.13);
+  color: rgba(255,255,255,0.70);
+}
+
+/* ── Hint line ─────────────────────────────────────────────── */
+.lp-hint {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.22);
+  line-height: 1.6;
+  margin: 0;
+}
+.lp-hint kbd {
+  font-size: 0.68rem;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: var(--font-ui);
+}
+
+/* ── Responsive tweaks ─────────────────────────────────────── */
+@media (max-width: 500px) {
+  #lp-card   { padding: 28px 24px 22px; }
+  #lp-name   { font-size: 1.5rem; }
+  #lp-actions { flex-direction: column; align-items: center; }
+  #lp-start-btn, #lp-close-btn { width: 100%; }
+}
+
+/* ── HUD map toggle button ─────────────────────────────────── */
+#map-btn {
+  /* Override HUD pointer-events:none at the element level */
+  pointer-events: all;
+  font-family: var(--font-ui);
+  font-size: 0.80rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: rgba(200,235,255,0.82);
+  background: rgba(0,180,255,0.12);
+  border: 1px solid rgba(0,200,255,0.25);
+  border-radius: 20px;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.14s;
+  white-space: nowrap;
+  margin-right: 10px;
+}
+#map-btn:hover {
+  background: rgba(0,200,255,0.22);
+  color: #fff;
+  border-color: rgba(0,220,255,0.5);
+  transform: translateY(-1px);
+}
+#map-btn:active { transform: translateY(0); }
+
+/* ── Overworld back-to-story button ────────────────────────── */
+#ow-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 20;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(200,230,255,0.70);
+  background: rgba(0,10,30,0.55);
+  border: 1px solid rgba(0,180,255,0.22);
+  border-radius: 20px;
+  padding: 7px 18px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.14s;
+}
+#ow-close-btn:hover {
+  background: rgba(0,150,220,0.25);
+  color: #fff;
+  border-color: rgba(0,210,255,0.45);
+  transform: translateY(-1px);
+}
+#ow-close-btn:active { transform: translateY(0); }
