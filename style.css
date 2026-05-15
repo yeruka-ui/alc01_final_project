@@ -344,23 +344,33 @@ body {
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
-/* ── Smooth Scroll Wrapper ──────────────────────────────────── */
+/* ── Page Wrapper ───────────────────────────────────────────── */
 #smooth-wrapper {
   position: fixed;
   inset: 0;
   overflow: hidden;
 }
 #smooth-content {
-  will-change: transform;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 /* ── Zone Section ───────────────────────────────────────────── */
 .zone {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100vh;
   overflow: hidden;
   perspective: 1200px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.zone.active-page {
+  opacity: 1;
+  pointer-events: all;
 }
 
 /* ── Zone Background ────────────────────────────────────────── */

@@ -1,10 +1,8 @@
 /* ================================================================
-   STORY.TS — Scroll-driven narrative engine
+   STORY.TS — Page-driven narrative engine
 ================================================================ */
 
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 
 import { CHARACTERS, SCENES, ZONE_ORDER } from './data/scenes';
 import { ALGORITHMS } from './data/algorithms';
@@ -12,14 +10,11 @@ import { showTutorial } from './data/tutorials';
 import { showDemo } from './demos';
 import { Overworld, setOverworldCallbacks } from './overworld';
 
-gsap.registerPlugin(ScrollTrigger);
-
 /* ── DOM helpers ─────────────────────────────────────────────── */
 const $id  = (id: string) => document.getElementById(id);
 const $q   = (sel: string, ctx: ParentNode = document) => ctx.querySelector(sel);
 
 /* ── State ───────────────────────────────────────────────────── */
-let lenis: Lenis | null = null;
 let currentZone  = '';
 let lineIndex    = 0;
 let scene: typeof SCENES[string] = [];
@@ -30,68 +25,23 @@ const SPEED = 26;
 
 /* ── Bootstrap ───────────────────────────────────────────────── */
 function Story_init(): void {
-  initLenis();
   buildKelp();
   buildBiolumParticles();
   buildSeafloorSummary();
-  setupSubmarineTrack();
-  setupScrollHint();
   setupReplay();
   setupMapButton();
 }
 
-/* ── Lenis ───────────────────────────────────────────────────── */
-function initLenis(): void {
-  lenis = new Lenis({
-    wrapper:      $id('smooth-wrapper') as HTMLElement,
-    content:      $id('smooth-content') as HTMLElement,
-    lerp:         0.08,
-    smoothWheel:  true,
-    touchMultiplier: 1.8,
-  });
-
-  gsap.ticker.add(time => lenis!.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-
-  lenis.on('scroll', ScrollTrigger.update);
-  ScrollTrigger.scrollerProxy($id('smooth-wrapper')!, {
-    scrollTop(val?: number) {
-      if (val !== undefined) { lenis!.scrollTo(val, {immediate: true}); return val; }
-      return lenis!.animatedScroll;
-    },
-    getBoundingClientRect() {
-      return {top:0, left:0, width:window.innerWidth, height:window.innerHeight};
-    },
-    pinType: 'transform',
-  });
-  ScrollTrigger.defaults({ scroller: $id('smooth-wrapper')! });
-}
-
 /* ── Submarine track ─────────────────────────────────────────── */
-function setupSubmarineTrack(): void {
+function updateSubmarineProgress(zoneId: string): void {
   const sub   = $id('submarine');
   const track = $id('sub-track');
   if (!sub || !track) return;
-
-  ScrollTrigger.create({
-    trigger: $id('smooth-content')!,
-    start:   'top top',
-    end:     'bottom bottom',
-    onUpdate(self) {
-      const trackH = track.offsetHeight - 50;
-      const y = self.progress * trackH;
-      gsap.set(sub, { y });
-    },
-  });
-}
-
-/* ── Scroll hint ─────────────────────────────────────────────── */
-function setupScrollHint(): void {
-  const hint = $id('scroll-hint');
-  if (!hint) return;
-  lenis!.on('scroll', ({ progress }: { progress: number }) => {
-    if (progress > 0.005) hint.classList.add('gone');
-  });
+  const idx = ZONE_ORDER.findIndex(z => z.id === zoneId);
+  const total = ZONE_ORDER.length - 1;
+  const progress = total > 0 ? idx / total : 0;
+  const trackH = track.offsetHeight - 50;
+  gsap.to(sub, { y: progress * trackH, duration: 1.2, ease: 'power2.out' });
 }
 
 /* ── Kelp strips ─────────────────────────────────────────────── */
@@ -161,69 +111,8 @@ function setupReplay(): void {
   if (btn) btn.addEventListener('click', () => location.reload());
 }
 
-/* ── Zone pin system ─────────────────────────────────────────── */
-const PIN_PER_LINE = 520;
-const MIN_PIN      = 1400;
-
-function setupZonePins(): void {
-  const zones = document.querySelectorAll('.zone');
-  zones.forEach(zoneEl => {
-    const el     = zoneEl as HTMLElement;
-    const zoneId = el.dataset.zone;
-    const meta   = ZONE_ORDER.find(z => z.id === zoneId);
-    if (!zoneId || !meta) return;
-
-    const lineCount = (SCENES[zoneId] || []).length;
-    const pinLen    = Math.max(MIN_PIN, lineCount * PIN_PER_LINE);
-
-    const bgEl   = el.querySelector('.zone-bg')   as HTMLElement | null;
-    const slotL  = $id(`${zoneId}-L`);
-    const slotR  = $id(`${zoneId}-R`);
-    const bubble = $id(`${zoneId}-bubble`);
-
-    ScrollTrigger.create({
-      trigger: el,
-      pin:     true,
-      start:   'top top',
-      end:     `+=${pinLen}`,
-      scrub:   false,
-
-      onEnter() {
-        enterZone(zoneId, meta, el, slotL, slotR, bubble, bgEl);
-      },
-      onEnterBack() {
-        if (currentZone !== zoneId) {
-          enterZone(zoneId, meta, el, slotL, slotR, bubble, bgEl);
-        }
-      },
-    });
-
-    if (slotL && slotR) {
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start:   'top top',
-          end:     `+=${pinLen}`,
-          scrub:   1.4,
-        },
-      })
-      .to(slotL, { y: -55, ease: 'none' }, 0)
-      .to(slotR, { y:  55, ease: 'none' }, 0);
-    }
-
-    if (bgEl) {
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start:   'top top',
-          end:     `+=${pinLen}`,
-          scrub:   2,
-        },
-      })
-      .to(bgEl, { scale: 1.08, ease: 'none' }, 0);
-    }
-  });
-
+/* ── Input listeners ─────────────────────────────────────────── */
+function setupInputListeners(): void {
   document.addEventListener('click', e => {
     if (isOverworldOpen()) return;
     if (waitingInput) return;
@@ -247,9 +136,50 @@ function isOverworldOpen(): boolean {
 }
 
 export function scrollToZone(zoneId: string): void {
-  const el = $id('zone-' + zoneId);
-  if (!el || !lenis) return;
-  lenis.scrollTo(el, { duration: 1.3, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
+  transitionToZone(zoneId);
+}
+
+function transitionToZone(zoneId: string): void {
+  const nextEl = $id('zone-' + zoneId);
+  const meta   = ZONE_ORDER.find(z => z.id === zoneId);
+  if (!nextEl || !meta) return;
+
+  waitingInput = true;
+
+  const currentEl = currentZone ? $id('zone-' + currentZone) : null;
+  const tl = gsap.timeline({
+    onComplete: () => {
+      waitingInput = false;
+      const slotL  = $id(`${zoneId}-L`);
+      const slotR  = $id(`${zoneId}-R`);
+      const bubble = $id(`${zoneId}-bubble`);
+      const bgEl   = nextEl.querySelector('.zone-bg') as HTMLElement | null;
+      enterZone(zoneId, meta, nextEl, slotL, slotR, bubble, bgEl);
+      updateSubmarineProgress(zoneId);
+    },
+  });
+
+  if (currentEl) {
+    tl.to(currentEl, {
+      opacity: 0,
+      y: -60,
+      duration: 0.55,
+      ease: 'power2.in',
+      onComplete: () => {
+        currentEl.classList.remove('active-page');
+        gsap.set(currentEl, { y: 0 });
+      },
+    });
+  }
+
+  nextEl.classList.add('active-page');
+  gsap.set(nextEl, { opacity: 0, y: 80 });
+  tl.to(nextEl, {
+    opacity: 1,
+    y: 0,
+    duration: 0.65,
+    ease: 'power2.out',
+  }, currentEl ? '-=0.1' : 0);
 }
 
 function setupMapButton(): void {
@@ -560,7 +490,6 @@ function unlockBadge(key: string): void {
 /* ── Quiz ─────────────────────────────────────────────────────── */
 function showQuiz(quiz: NonNullable<typeof scene[0]['q']>, zoneId: string): void {
   waitingInput = true;
-  if (lenis) lenis.stop();
 
   const panelEl = $id(`${zoneId}-quiz`);
   if (!panelEl) { waitingInput = false; if (lenis) lenis.start(); return; }
@@ -603,7 +532,6 @@ function handleQuiz(idx: number, quiz: NonNullable<typeof scene[0]['q']>, panelE
         panelEl.classList.add('hidden');
         panelEl.innerHTML = '';
         waitingInput = false;
-        if (lenis) lenis.start();
         lineIndex++;
         showLine();
       },
@@ -629,18 +557,8 @@ function sceneEnd(): void {
     textEl.innerHTML = `<div class="ab-choice-prompt zone-advance-msg">${meta.nextLabel || '↓ Diving deeper…'}</div>`;
   }
 
-  if (meta.next && lenis) {
-    const nextZoneEl = $id(`zone-${meta.next}`);
-    if (nextZoneEl) {
-      waitingInput = true;
-      gsap.delayedCall(1.4, () => {
-        lenis!.scrollTo(nextZoneEl, {
-          duration: 2.0,
-          easing: (t: number) => 1 - Math.pow(1 - t, 3),
-          onComplete: () => { waitingInput = false; },
-        });
-      });
-    }
+  if (meta.next) {
+    gsap.delayedCall(1.4, () => transitionToZone(meta.next!));
   }
 }
 
@@ -653,33 +571,35 @@ function esc(s: string): string {
 export function startStory(): void {
   const hudEl    = $id('hud');
   const trackEl  = $id('sub-track');
-  const hintEl   = $id('scroll-hint');
-  if (hudEl)   hudEl.style.display   = '';
+  if (hudEl)   hudEl.style.display = '';
   if (trackEl) trackEl.style.display = '';
-  if (hintEl)  hintEl.style.display  = '';
 
   Story_init();
+  setupInputListeners();
 
+  const dockEl   = $id('zone-dock');
   const dockMeta = ZONE_ORDER.find(z => z.id === 'dock');
-  if (dockMeta) {
-    currentZone = 'dock';
-    lineIndex   = 0;
-    scene       = SCENES['dock'] || [];
-    updateHUD(dockMeta);
-    const bubble = $id('dock-bubble');
-    if (bubble) {
-      bubble.classList.add('visible');
-      setTimeout(showLine, 300);
-    }
-  }
+  if (!dockEl || !dockMeta) return;
 
-  /* Show this zone's dialog wrap */
+  dockEl.classList.add('active-page');
+  gsap.set(dockEl, { opacity: 0, y: 0 });
+  gsap.to(dockEl, { opacity: 1, duration: 0.8, ease: 'power2.out' });
+
+  currentZone = 'dock';
+  lineIndex   = 0;
+  scene       = SCENES['dock'] || [];
+  updateHUD(dockMeta);
+  updateSubmarineProgress('dock');
+
   document.querySelectorAll('.zone-dialog-wrap').forEach(w => w.classList.remove('active-zone'));
   const dockWrap = document.querySelector('.zone-dialog-wrap[data-zone="dock"]');
   if (dockWrap) dockWrap.classList.add('active-zone');
 
-  setupZonePins();
-  ScrollTrigger.refresh();
+  const bubble = $id('dock-bubble');
+  if (bubble) {
+    bubble.classList.add('visible');
+    setTimeout(showLine, 300);
+  }
 }
 
 /* ── Wire overworld callbacks (called from main.ts) ──────────── */
