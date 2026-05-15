@@ -130,8 +130,6 @@ function buildBiolumParticles() {
 function buildSeafloorSummary() {
   const el = $id('seafloor-ui');
   if (!el) return;
-  const dialogWrap = el.querySelector('.zone-dialog-wrap');
-  if (!dialogWrap) return;
 
   const grid = document.createElement('div');
   grid.className = 'algo-grid';
@@ -278,6 +276,11 @@ function enterZone(zoneId, meta, zoneEl, slotL, slotR, bubble, bgEl) {
   lineIndex   = 0;
   scene       = SCENES[zoneId] || [];
 
+  /* Show only this zone's dialog wrap */
+  document.querySelectorAll('.zone-dialog-wrap').forEach(w => w.classList.remove('active-zone'));
+  const activeWrap = document.querySelector(`.zone-dialog-wrap[data-zone="${zoneId}"]`);
+  if (activeWrap) activeWrap.classList.add('active-zone');
+
   /* HUD */
   updateHUD(meta);
 
@@ -338,7 +341,7 @@ function showLine() {
   /* Tutorial trigger */
   if (line.demo) {
     waitingInput = true;
-    showTutorial(line.demo, () => {
+    showTutorial(line.demo, line.side || 'right', () => {
       waitingInput = false;
       lineIndex++;
       showLine();
@@ -363,11 +366,16 @@ function showLine() {
   const bubbleEl = $id(`${zoneId}-bubble`);
   if (bubbleEl) bubbleEl.style.setProperty('--char-color', char.color);
 
-  /* Switch wrap between narrator (dark caption) and speech-bubble mode */
-  const wrapEl = bubbleEl?.parentElement;
+  /* Find this zone's dialog wrap in #dialog-overlay */
+  const wrapEl = document.querySelector(`.zone-dialog-wrap[data-zone="${zoneId}"]`);
   if (wrapEl) {
+    wrapEl.classList.add('active-zone');
     wrapEl.classList.remove('char-left', 'char-right');
-    if (!isNarr && line.side) wrapEl.classList.add(`char-${line.side}`);
+    if (!isNarr && line.side) {
+      wrapEl.classList.add(`char-${line.side}`);
+    } else {
+      wrapEl.style.top = '';  /* let CSS bottom:40px take over for narrator */
+    }
   }
 
   if (!isNarr && portraitEl) setPortrait(portraitEl, char);
@@ -376,7 +384,10 @@ function showLine() {
   }
 
   /* Stage characters */
-  if (!isNarr && line.side) updateStage(line, zoneId);
+  if (!isNarr && line.side) {
+    updateStage(line, zoneId);
+    if (wrapEl) positionBubble(wrapEl, char, zoneId, line.side);
+  }
 
   /* Typewriter */
   typeText(textEl, line.t, () => {
@@ -435,6 +446,54 @@ function advance() {
   showLine();
 }
 
+/* ── Bubble positioning ─────────────────────────────────────── */
+/*   #dialog-overlay is position:absolute inside #smooth-wrapper
+ *   (position:fixed; inset:0), so style.top maps 1:1 to viewport Y.
+ *   slot.getBoundingClientRect() is also in viewport Y because GSAP's
+ *   pin transform counteracts Lenis's scroll transform on smooth-content.
+ *   No coordinate conversion is needed — just set top = target viewport Y. */
+function positionBubble(wrapEl, char, zoneId, side) {
+  const run = () => requestAnimationFrame(() => {
+    const slot = $id(`${zoneId}-${side === 'left' ? 'L' : 'R'}`);
+    if (!wrapEl) return;
+
+    /* Find where the character's head is in viewport Y */
+    let headVY;
+    if (slot) {
+      const emoji = slot.querySelector('.char-emoji');
+      const img   = slot.querySelector('img.char-img');
+      if (emoji) {
+        const er = emoji.getBoundingClientRect();
+        headVY = er.top + er.height * 0.2;
+      } else if (img && img.naturalHeight > 0) {
+        const sr  = slot.getBoundingClientRect();
+        const nat = img.naturalWidth / img.naturalHeight;
+        const slt = sr.width / sr.height;
+        let imgH, imgTop;
+        if (nat <= slt) {
+          imgH = sr.height; imgTop = sr.top;
+        } else {
+          imgH = sr.width / nat;
+          imgTop = sr.bottom - imgH;       /* object-position: bottom */
+        }
+        headVY = imgTop + imgH * 0.15;     /* 15% down from top ≈ head */
+      }
+    }
+    if (headVY === undefined || isNaN(headVY)) {
+      headVY = window.innerHeight * (char.headY ?? 0.35);
+    }
+
+    const bubbleH  = wrapEl.offsetHeight || 120;
+    const targetVY = headVY - bubbleH - 18;  /* place bubble above head */
+    wrapEl.style.top = `${Math.max(targetVY, 56)}px`;
+  });
+
+  run();
+  const slot = $id(`${zoneId}-${side === 'left' ? 'L' : 'R'}`);
+  const img  = slot?.querySelector('img.char-img');
+  if (img && !img.complete) img.addEventListener('load', run, { once: true });
+}
+
 /* ── Stage management ────────────────────────────────────────── */
 const _activeChars = {}; /* zoneId → {left: charKey, right: charKey} */
 
@@ -451,18 +510,27 @@ function updateStage(line, zoneId) {
   if (_activeChars[zoneId][sideKey] !== line.c) {
     _activeChars[zoneId][sideKey] = line.c;
     slot.innerHTML = '';
-    const span = document.createElement('span');
-    span.className = 'char-emoji';
-    span.textContent = char.emoji;
-    slot.appendChild(span);
-    /* Try real image */
+
     if (char.img) {
-      const img = new Image();
-      img.onload = () => {
-        slot.innerHTML = `<img class="char-img" src="${char.img}" alt="${char.name}">`;
+      const img = document.createElement('img');
+      img.className = 'char-img';
+      img.alt = char.name;
+      img.onerror = () => {
+        slot.innerHTML = '';
+        const span = document.createElement('span');
+        span.className = 'char-emoji';
+        span.textContent = char.emoji;
+        slot.appendChild(span);
       };
+      slot.appendChild(img);
       img.src = char.img;
+    } else {
+      const span = document.createElement('span');
+      span.className = 'char-emoji';
+      span.textContent = char.emoji;
+      slot.appendChild(span);
     }
+
     gsap.from(slot, {
       x: line.side === 'left' ? -60 : 60,
       opacity: 0,

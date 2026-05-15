@@ -13,24 +13,26 @@
      mood   — 'normal'|'happy'|'excited'|'worried'|'confused' (future art hook)
 ================================================================ */
 
+/* headY = fallback head position as fraction of viewport height, used when image
+   dimensions are unavailable. JS measures the actual rendered position first. */
 const CHARACTERS = {
-  narrator:   { name: '',              emoji: '📖', color: '#f4a832',  img: null },
-  romy:       { name: 'Kapitan Romy',  emoji: '🧑‍✈️', color: '#4fc3f7',  img: 'assets/images/crew/kapitan-romy.png' },
-  dodong:     { name: 'Dodong',        emoji: '🧑‍🎓', color: '#69ff47',  img: 'assets/images/crew/dodong.png' },
-  eng:        { name: 'Inhinyero',     emoji: '🔧',  color: '#ea80fc',  img: 'assets/images/crew/engineer.png' },
-  amihan:     { name: 'Crab Amihan',   emoji: '🦀',  color: '#ff7043',  img: 'assets/images/creatures/crab-amihan.png' },
-  habagat:    { name: 'Crab Habagat',  emoji: '🦀',  color: '#00b4d8',  img: 'assets/images/creatures/crab-habagat.png' },
-  pagong:     { name: 'Lolo Pagong',   emoji: '🐢',  color: '#69ff47',  img: 'assets/images/creatures/turtle.png' },
-  noel:       { name: 'Kuya Noel',     emoji: '🦈',  color: '#0096c7',  img: 'assets/images/creatures/shark-noel.png' },
-  mika:       { name: 'Ate Mika',      emoji: '🦈',  color: '#f4a832',  img: 'assets/images/creatures/shark-mika.png' },
-  squid:      { name: 'The Squid',     emoji: '🦑',  color: '#9c27b0',  img: 'assets/images/creatures/squid.png' },
-  goyo:       { name: 'Goyo',          emoji: '🐙',  color: '#00bcd4',  img: 'assets/images/creatures/octopus.png' },
-  cuttlefish: { name: 'Cuttlefish',    emoji: '🦑',  color: '#8bc34a',  img: 'assets/images/creatures/cuttlefish.png' },
-  kidlat:     { name: 'Kidlat',        emoji: '🐟',  color: '#00e5ff',  img: 'assets/images/creatures/fish-lanternfish.png' },
-  marshall:   { name: 'Parade Marshall',emoji:'🐡',  color: '#ea80fc',  img: 'assets/images/creatures/fish-anglerfish.png' },
-  puting:     { name: 'Ensign Puting', emoji: '👩‍🔬', color: '#f4a832',  img: 'assets/images/crew/puting.png' },
-  reyes:      { name: 'Dr. Reyes',     emoji: '🐋',  color: '#42a5f5',  img: 'assets/images/creatures/whale-mergesort.png' },
-  balyena:    { name: 'Balyena',       emoji: '🐳',  color: '#1565c0',  img: 'assets/images/creatures/whale-quicksort.png' },
+  narrator:   { name: '',               emoji: '📖', color: '#f4a832', headY: 0.42, img: null },
+  romy:       { name: 'Kapitan Romy',   emoji: '🧑‍✈️', color: '#4fc3f7', headY: 0.38, img: 'assets/images/crew/kapitan-romy.png' },
+  dodong:     { name: 'Dodong',         emoji: '🧑‍🎓', color: '#69ff47', headY: 0.40, img: 'assets/images/crew/dodong.png' },
+  eng:        { name: 'Inhinyero',      emoji: '🔧',  color: '#ea80fc', headY: 0.38, img: 'assets/images/crew/engineer.png' },
+  amihan:     { name: 'Crab Amihan',    emoji: '🦀',  color: '#ff7043', headY: 0.60, img: 'assets/images/creatures/crab-amihan.png' },
+  habagat:    { name: 'Crab Habagat',   emoji: '🦀',  color: '#00b4d8', headY: 0.60, img: 'assets/images/creatures/crab-habagat.png' },
+  pagong:     { name: 'Lolo Pagong',    emoji: '🐢',  color: '#69ff47', headY: 0.52, img: 'assets/images/creatures/turtle.png' },
+  noel:       { name: 'Kuya Noel',      emoji: '🦈',  color: '#0096c7', headY: 0.22, img: 'assets/images/creatures/shark-noel.png' },
+  mika:       { name: 'Ate Mika',       emoji: '🦈',  color: '#f4a832', headY: 0.22, img: 'assets/images/creatures/shark-mika.png' },
+  squid:      { name: 'The Squid',      emoji: '🦑',  color: '#9c27b0', headY: 0.34, img: 'assets/images/creatures/squid.png' },
+  goyo:       { name: 'Goyo',           emoji: '🐙',  color: '#00bcd4', headY: 0.38, img: 'assets/images/creatures/octopus.png' },
+  cuttlefish: { name: 'Cuttlefish',     emoji: '🦑',  color: '#8bc34a', headY: 0.36, img: 'assets/images/creatures/cuttlefish.png' },
+  kidlat:     { name: 'Kidlat',         emoji: '🐟',  color: '#00e5ff', headY: 0.48, img: 'assets/images/creatures/fish-lanternfish.png' },
+  marshall:   { name: 'Parade Marshall',emoji: '🐡',  color: '#ea80fc', headY: 0.44, img: 'assets/images/creatures/fish-anglerfish.png' },
+  puting:     { name: 'Ensign Puting',  emoji: '👩‍🔬', color: '#f4a832', headY: 0.38, img: 'assets/images/crew/puting.png' },
+  reyes:      { name: 'Dr. Reyes',      emoji: '🐋',  color: '#42a5f5', headY: 0.18, img: 'assets/images/creatures/whale-mergesort.png' },
+  balyena:    { name: 'Balyena',        emoji: '🐳',  color: '#1565c0', headY: 0.18, img: 'assets/images/creatures/whale-quicksort.png' },
 };
 
 const SCENES = {
