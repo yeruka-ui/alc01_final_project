@@ -197,7 +197,7 @@ body {
   text-transform: uppercase;
 }
 
-#hud-right { display: none; }
+#hud-right { display: flex; align-items: center; gap: 10px; }
 #creature-log { display: flex; gap: 6px; }
 .badge {
   width: 32px; height: 32px;
@@ -1784,7 +1784,7 @@ body {
 }
 
 /* ── HUD map toggle button ─────────────────────────────────── */
-#map-btn {
+#map-btn, #audio-toggle {
   /* Override HUD pointer-events:none at the element level */
   pointer-events: all;
   font-family: var(--font-ui);
@@ -1801,6 +1801,41 @@ body {
   white-space: nowrap;
   margin-right: 10px;
 }
+
+#audio-toggle.audio-on {
+  color: rgba(200,235,255,0.82);
+  background: rgba(0,180,255,0.12);
+  border-color: rgba(0,200,255,0.25);
+}
+
+#audio-toggle.audio-on:hover {
+  background: rgba(0,200,255,0.22);
+  color: #fff;
+  border-color: rgba(0,220,255,0.5);
+  transform: translateY(-1px);
+}
+
+#audio-toggle.audio-on:active {
+  transform: translateY(0);
+}
+
+#audio-toggle.audio-off {
+  color: #ffb3b3;
+  background: rgba(255, 90, 90, 0.15);
+  border-color: rgba(255, 90, 90, 0.35);
+}
+
+#audio-toggle.audio-off:hover {
+  background: rgba(255, 90, 90, 0.25);
+  color: #ffffff;
+  border-color: rgba(255, 110, 110, 0.5);
+  transform: translateY(-1px);
+}
+
+#audio-toggle.audio-off:active {
+  transform: translateY(0);
+}
+
 #map-btn:hover {
   background: rgba(0,200,255,0.22);
   color: #fff;

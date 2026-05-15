@@ -8,7 +8,10 @@ import { CHARACTERS, SCENES, ZONE_ORDER } from './data/scenes';
 import { ALGORITHMS } from './data/algorithms';
 import { showTutorial } from './data/tutorials';
 import { showDemo } from './demos';
+import { Audio } from './audio';
 import { Overworld, setOverworldCallbacks } from './overworld';
+
+declare const lenis: { start: () => void } | undefined;
 
 /* ── DOM helpers ─────────────────────────────────────────────── */
 const $id  = (id: string) => document.getElementById(id);
@@ -221,6 +224,9 @@ function enterZone(
     showLine();
   }
 
+  Audio.playZoneTheme(zoneId);
+  Audio.playSfx('zone-enter');
+
   if (zoneId === 'bioluminescent') {
     gsap.delayedCall(0.2, () => gsap.from('#biolume-particles', {opacity:0, duration:2}));
   }
@@ -307,6 +313,7 @@ function showLine(): void {
   }
 
   typeText(textEl, line.t, () => {
+    Audio.playSfx('dialog');
     if (line.q) {
       showQuiz(line.q, zoneId);
     } else {
@@ -517,6 +524,7 @@ function handleQuiz(idx: number, quiz: NonNullable<typeof scene[0]['q']>, panelE
   opts.forEach(b => b.classList.add('disabled'));
   opts[idx].classList.add(correct ? 'correct' : 'wrong');
   if (!correct) opts[quiz.ans].classList.add('correct');
+  Audio.playSfx(correct ? 'success' : 'error');
 
   const fb = document.createElement('div');
   fb.className = `quiz-feedback ${correct ? 'ok' : 'bad'}`;
@@ -548,6 +556,8 @@ function sceneEnd(): void {
   if (!meta) return;
 
   if (zoneId === 'victory') {
+    Audio.playZoneTheme('victory');
+    Audio.playSfx('victory');
     $id('replay-wrap')?.classList.remove('hidden');
     return;
   }
@@ -590,6 +600,7 @@ export function startStory(): void {
   scene       = SCENES['dock'] || [];
   updateHUD(dockMeta);
   updateSubmarineProgress('dock');
+  Audio.playZoneTheme('dock');
 
   document.querySelectorAll('.zone-dialog-wrap').forEach(w => w.classList.remove('active-zone'));
   const dockWrap = document.querySelector('.zone-dialog-wrap[data-zone="dock"]');
@@ -610,6 +621,7 @@ export function initOverworldCallbacks(): void {
 /* ── Start button (loading screen) ──────────────────────────── */
 export function setupStartButton(): void {
   $id('start-btn')?.addEventListener('click', () => {
+    Audio.init();
     const loadScreen = $id('loading-screen');
     loadScreen?.classList.add('out');
 
