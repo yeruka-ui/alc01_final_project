@@ -25,7 +25,9 @@
       "Bash(npm run *)",
       "Bash(curl -s http://localhost:3000)",
       "Bash(curl -s \"http://localhost:3000/src/main.ts\")",
-      "Bash(npx vite *)"
+      "Bash(npx vite *)",
+      "Bash(vercel *)",
+      "PowerShell(npm install *)"
     ]
   }
 }

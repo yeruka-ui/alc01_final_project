@@ -89,7 +89,7 @@ Apply this n times to a full heap: the specimens arrive sorted by priority, one 
     category: 'Transform and Conquer',
     what: [
       'A meta-technique: solve problem A by <strong>transforming it</strong> into an instance of problem B, solving B, and converting the answer back.',
-      'Requires: a forward transformation (A → B), a solver for B, and a backward transformation (B's answer → A's answer).',
+      'Requires: a forward transformation (A → B), a solver for B, and a backward transformation (B\'s answer → A\'s answer).',
       'The total cost: forward transform + solve B + backward transform. Worth it when B has a better known algorithm than A.',
       'Example: finding the longest path in a DAG reduces to shortest path with negated weights.',
       'The most powerful use: proving NP-completeness by reducing a known NP-complete problem to the new problem.',
