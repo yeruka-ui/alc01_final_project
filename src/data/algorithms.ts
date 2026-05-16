@@ -8,12 +8,15 @@ export const ZONES: ZoneData[] = [
   { id: 'dock',           depth: 0,    name: 'The Dock',                creature: null,                  algos: [] },
   { id: 'shallows',       depth: 10,   name: 'The Shallows',            creature: 'Two Arguing Crabs',   algos: [1, 2] },
   { id: 'reef',           depth: 50,   name: 'The Reef',                creature: 'The Shell-Stacking Turtle', algos: [3, 4, 18, 19, 20] },
-  { id: 'kelp',           depth: 200,  name: 'The Kelp Forest',         creature: 'Two Sorting Sharks',  algos: [5, 6] },
+  { id: 'kelp',           depth: 200,  name: 'The Kelp Forest',         creature: 'Three Sorting Sharks', algos: [5, 6, 27] },
   { id: 'openwater',      depth: 350,  name: 'The Open Water',          creature: 'A Searching Squid',   algos: [7, 8] },
   { id: 'twilight',       depth: 500,  name: 'The Twilight Zone',       creature: 'Octopus & Cuttlefish',algos: [9, 10, 11] },
   { id: 'bioluminescent', depth: 800,  name: 'The Bioluminescent Deep', creature: 'A Parade of Glowing Fish', algos: [12, 13, 14, 15] },
-  { id: 'trench',         depth: 2000, name: 'The Hadal Trench',        creature: 'Two Deep-Sea Whales', algos: [16, 17] },
-  { id: 'seafloor',       depth: 3000, name: 'The Seafloor',            creature: 'All Creatures',       algos: [] },
+  { id: 'trench',         depth: 2000,  name: 'The Hadal Trench',        creature: 'Two Deep-Sea Whales',        algos: [16, 17] },
+  { id: 'abyss',          depth: 4000,  name: 'The Abyss',               creature: 'Eel & Amphipod',             algos: [27, 28] },
+  { id: 'vents',          depth: 7000,  name: 'The Hydrothermal Vents',  creature: 'Pilotfish & Dragonfish',      algos: [29, 30, 31] },
+  { id: 'caverns',        depth: 10000, name: 'The Crystal Caverns',     creature: 'Isopod & Mantis Shrimp',     algos: [32, 33] },
+  { id: 'seafloor',       depth: 11000, name: 'The Seafloor',            creature: 'All Creatures',              algos: [] },
 ];
 
 export const ALGORITHMS: Record<number, Algorithm> = {
@@ -166,7 +169,7 @@ On a completely reversed arrangement, she makes just as many swaps as comparison
     name: 'Sequential Search',
     zone: 'openwater',
     emoji: '🦑',
-    tagline: "Kapitan Romy's Logbook Panic",
+    tagline: "Kapitana Abi's Logbook Panic",
     difficulty: 1,
     category: 'Searching',
     what: [
@@ -177,11 +180,11 @@ On a completely reversed arrangement, she makes just as many swaps as comparison
       '<strong>Best case</strong>: target is first — done in one check.',
       '<strong>Average case</strong> for a successful search: roughly halfway. Requires proper probability math.',
     ],
-    story: `<strong>Kapitan Romy</strong> surfaces from a night dive at Apo Island reef. He radios the boat in a panic: "Did anyone log a blue-ringed octopus in the specimen bucket? <em>Those things are deadly.</em>"
+    story: `<strong>Kapitana Abi</strong> surfaces from a night dive at Apo Island reef. She radios the boat in a panic: "Did anyone log a blue-ringed octopus in the specimen bucket? <em>Those things are deadly.</em>"
 
 The boat's researcher, still half asleep, picks up the clipboard and reads the specimen log one line at a time from the top. Entry 1: grouper. Entry 2: sea cucumber. Entry 3: starfish...
 
-Kapitan Romy waits. If the octopus is entry 1, everyone relaxes immediately. If it's entry 27, or if it was never logged at all — Kapitan Romy stands on that deck for a <em>very long time</em>.`,
+Kapitana Abi waits. If the octopus is entry 1, everyone relaxes immediately. If it's entry 27, or if it was never logged at all — Kapitana Abi stands on that deck for a <em>very long time</em>.`,
     complexity: { time: 'O(n) worst, O(1) best', space: 'O(1)', note: 'Sentinel variant saves one comparison per iteration.' },
     demo: 'sequential',
     demoLabel: 'Watch Sequential Search',
@@ -344,7 +347,7 @@ Topological sort immediately flagged this as <strong>impossible</strong>. The di
     name: 'Binary Search',
     zone: 'bioluminescent',
     emoji: '📖',
-    tagline: "Ensign Puting's Catalog",
+    tagline: "Researcher Lauren's Catalog",
     difficulty: 2,
     category: 'Searching',
     what: [
@@ -355,7 +358,7 @@ Topological sort immediately flagged this as <strong>impossible</strong>. The di
       '<strong>Worst case</strong>: ⌊log₂(n)⌋ + 1 comparisons.',
       '<strong>Best case</strong>: target is in the middle on the first check.',
     ],
-    story: `<strong>Ensign Puting</strong> maintains a sorted catalog of 1,024 marine species, organized alphabetically. She needs to find <em>"Vampyroteuthis infernalis"</em> — the vampire squid, just spotted outside the porthole.
+    story: `<strong>Researcher Lauren</strong> maintains a sorted catalog of 1,024 marine species, organized alphabetically. She needs to find <em>"Vampyroteuthis infernalis"</em> — the vampire squid, just spotted outside the porthole.
 
 Rather than reading from entry 1, she opens directly to entry 512. The name falls in the second half, so she discards the first 512 entries entirely. She opens to entry 768. Still adjusting. <strong>Ten comparisons later, she has her answer.</strong>
 
@@ -381,7 +384,7 @@ The previous navigator, who used Sequential Search, retired after the incident w
       '<strong>Average case on uniform data</strong>: Θ(log log n) — dramatically faster than Binary Search.',
       '<strong>Worst case on non-uniform data</strong>: can degrade all the way to O(n).',
     ],
-    story: `Ensign Puting's upgraded catalog: 1,024 entries sorted by depth, fairly evenly spread between 600m and 1,000m. She's looking for a species known to live at around 950m.
+    story: `Researcher Lauren's upgraded catalog: 1,024 entries sorted by depth, fairly evenly spread between 600m and 1,000m. She's looking for a species known to live at around 950m.
 
 Rather than opening to the middle at 800m, she calculates that 950m is about <strong>87.5% of the way through the depth range</strong> — and opens directly to entry 896. She lands far closer to the answer in one move.
 
@@ -447,7 +450,7 @@ When every pivot she picks happens to be near the median, the archive sorts in n
     name: 'Max Element',
     zone: 'reef',
     emoji: '🐢',
-    tagline: "Dodong's Sticky Note",
+    tagline: "Navigator Yumi's Sticky Note",
     difficulty: 1,
     category: 'Algorithm Analysis — Nonrecursive Example',
     what: [
@@ -457,11 +460,11 @@ When every pivot she picks happens to be near the median, the archive sorts in n
       'Returns the maximum after one complete pass.',
       'Always runs exactly <strong>n−1 comparisons</strong> — no best case or worst case. Always the same.',
     ],
-    story: `Every season, the research team photographs 80 sea turtles at Tubbataha Reef. The competitive intern <strong>Dodong</strong> needs to find the longest turtle ever measured this cycle.
+    story: `Every season, the research team photographs 80 sea turtles at Tubbataha Reef. <strong>Navigator Yumi</strong> needs to find the longest turtle ever measured this cycle.
 
-He pulls out the logbook, points at entry 1, writes the length on a sticky note, then moves to entry 2. If it's longer, the sticky note gets updated. He goes through <em>all 80 entries</em> — whether the record-breaker was first or last.
+She pulls out the logbook, points at entry 1, writes the length on a sticky note, then moves to entry 2. If it's longer, the sticky note gets updated. She goes through <em>all 80 entries</em> — whether the record-breaker was first or last.
 
-That sticky note is <code>maxval</code>. Those 80 turtles are the array. <strong>Dodong's obsessive methodology is Max Element.</strong>`,
+That sticky note is <code>maxval</code>. Those 80 turtles are the array. <strong>Yumi's obsessive methodology is Max Element.</strong>`,
     complexity: { time: 'Θ(n)', space: 'O(1)', note: 'Exactly n−1 comparisons. No variation possible.' },
     demo: 'maxelement',
     demoLabel: 'Watch Max Element Run',
@@ -482,9 +485,9 @@ That sticky note is <code>maxval</code>. Those 80 turtles are the array. <strong
       'Each recursive call adds exactly <strong>one multiplication</strong>.',
       'Recurrence: <code>M(n) = M(n−1) + 1</code>, which solves to simply <strong>n</strong>.',
     ],
-    story: `The six divers aboard the paper submarine are locked in a petty argument about who enters the water first. Kapitan Romy announces they will vote on every possible rotation democratically.
+    story: `The six divers aboard the paper submarine are locked in a petty argument about who enters the water first. Kapitana Abi announces they will vote on every possible rotation democratically.
 
-How many rotations? That's <strong>6! = 720</strong> different orderings. The recursive computation figures this out in exactly 6 multiplications and returns the answer before Kapitan Romy finishes his coffee.
+How many rotations? That's <strong>6! = 720</strong> different orderings. The recursive computation figures this out in exactly 6 multiplications and returns the answer before Kapitana Abi finishes her coffee.
 
 The democratic vote takes <em>four and a half hours</em>. Nobody is happy with the result. The algorithm, at least, behaved perfectly.`,
     complexity: { time: 'Θ(n)', space: 'O(n) stack', note: 'Linear multiplications, factorial result.' },
@@ -521,6 +524,177 @@ Nobody speaks for a very long time. Someone makes coffee.`,
     demo: 'hanoi',
     demoLabel: 'Simulate Tower of Hanoi',
   },
+
+  27: {
+    id: 27,
+    name: 'Heapsort',
+    zone: 'kelp',
+    emoji: '🌿',
+    tagline: "Ate Tala's Silent Sort",
+    difficulty: 3,
+    category: 'Sorting',
+    what: [
+      'Sorts using a <strong>max-heap</strong> — a complete binary tree where every parent ≥ its children.',
+      '<strong>Phase 1 — Build heap</strong>: transform the entire array into a max-heap in <strong>O(n)</strong>.',
+      '<strong>Phase 2 — Extract</strong>: repeatedly remove the maximum (root), place it at the end, restore the heap property. Each extraction costs <strong>O(log n)</strong>.',
+      '<strong>n−1</strong> extractions total → total cost <strong>Θ(n log n)</strong>.',
+      'Guaranteed Θ(n log n) in <em>every</em> case — best, worst, and average. No bad pivots, no degenerate input.',
+      '<strong>In-place</strong>, <strong>not stable</strong>. Typically slower than Quicksort in practice due to poor cache behavior.',
+    ],
+    story: `While Kuya Noel and Ate Mika argued about adjacent swaps and minimum-scans, a third shark, <strong>Ate Tala</strong>, silently transformed all 8 groupers into a max-heap in the water around her — heaviest fish always surfacing first. Then she extracted them one by one into the sorted row.
+
+She finished before the other two stopped arguing. She has never explained her method unprompted. She did not need to.`,
+    complexity: { time: 'Θ(n log n) always', space: 'O(1)', note: 'Build heap O(n), then n−1 extractions at O(log n) each.' },
+    demo: 'heap-sort',
+    demoLabel: 'Watch Heapsort',
+  },
+
+  28: {
+    id: 28,
+    name: "Prim's Algorithm",
+    zone: 'abyss',
+    emoji: '🌿',
+    tagline: 'Growing One Connected Tree',
+    difficulty: 3,
+    category: 'Graph Algorithms',
+    what: [
+      'Finds the <strong>Minimum Spanning Tree (MST)</strong> of a weighted undirected graph.',
+      'An MST connects all n vertices with exactly <strong>n−1 edges</strong> at minimum total weight.',
+      'Greedy: start at any vertex, always add the <strong>cheapest edge</strong> that connects a new vertex to the growing tree.',
+      'Uses a <strong>priority queue</strong> to efficiently pick the cheapest available edge.',
+      'Time: <strong>O(E log V)</strong> with a binary heap.',
+      'Builds the tree one vertex at a time, never disconnecting the tree.',
+    ],
+    story: `<strong>Halik</strong> the eel connects isolated vent communities with thermal pipelines. He starts at one community, then always lays pipe to the nearest unconnected community he can reach. One community at a time, his network grows without ever leaving a gap.
+
+The result: all communities connected, with the minimum total pipe length. Prim never backtracks, never creates a loop, and never chooses a longer pipe when a shorter one is available.`,
+    complexity: { time: 'O(E log V)', space: 'O(V + E)', note: 'Grows the tree vertex by vertex; priority queue tracks cheapest edges.' },
+    demo: 'prim',
+    demoLabel: "Watch Prim's Algorithm",
+  },
+
+  29: {
+    id: 29,
+    name: "Kruskal's Algorithm",
+    zone: 'abyss',
+    emoji: '🦐',
+    tagline: 'Sorting Edges, Avoiding Cycles',
+    difficulty: 3,
+    category: 'Graph Algorithms',
+    what: [
+      'Also finds the <strong>Minimum Spanning Tree</strong>, but works differently from Prim\'s.',
+      'Sort <em>all edges</em> by weight, from cheapest to most expensive.',
+      'Add each edge if it connects two currently <em>different components</em> — skip it if it would create a cycle.',
+      'Uses <strong>Union-Find (Disjoint Set Union)</strong> to track which vertices are already connected.',
+      'Time: <strong>O(E log E)</strong> dominated by sorting the edges.',
+      'Produces the same MST as Prim\'s — just built from a global edge list rather than local expansion.',
+    ],
+    story: `<strong>Mando</strong> the amphipod spreads every possible pipeline on the ocean floor, sorted cheapest first. He then picks them up one by one: if this pipe would connect two separate communities — lay it. If both communities are already in the same network — skip it.
+
+Mando\'s approach and Halik\'s approach always produce the same total pipeline. Different path, same destination.`,
+    complexity: { time: 'O(E log E)', space: 'O(V)', note: 'Sort all edges first, then Union-Find determines cycle risk.' },
+    demo: 'kruskal',
+    demoLabel: "Watch Kruskal's Algorithm",
+  },
+
+  30: {
+    id: 30,
+    name: "Dijkstra's Algorithm",
+    zone: 'vents',
+    emoji: '🐟',
+    tagline: 'Cheapest Paths Through the Vents',
+    difficulty: 3,
+    category: 'Graph Algorithms',
+    what: [
+      'Finds the <strong>shortest path from one source vertex to all others</strong> in a weighted graph.',
+      'Requirement: <strong>all edge weights must be non-negative</strong>.',
+      'Greedy: maintain a table of cheapest known distance to each vertex. Always process the unvisited vertex with the smallest known distance.',
+      'When processing vertex v: for each neighbor, check if going <em>through v</em> gives a cheaper path — if so, update.',
+      'Once a vertex is settled (visited), its shortest distance is final and never changes.',
+      'Time: <strong>O(E log V)</strong> with a priority queue.',
+    ],
+    story: `<strong>Agos</strong> the pilotfish knows every tunnel pressure cost in the vent network. To guide the submarine to its destination, she maintains a distance table — initially all infinity except the start (cost 0).
+
+She always picks the cheapest unsettled vent, locks in its cost, then tries to improve every neighbor's cost through it. Once she locks a vent, she never revisits it — its cost is final. The table converges to the true minimum cost to every destination.`,
+    complexity: { time: 'O(E log V)', space: 'O(V)', note: 'Fails with negative-weight edges; use Bellman-Ford instead.' },
+    demo: 'dijkstra',
+    demoLabel: "Watch Dijkstra's Algorithm",
+  },
+
+  31: {
+    id: 31,
+    name: "Huffman Coding",
+    zone: 'vents',
+    emoji: '🐡',
+    tagline: 'Frequent Signals, Short Codes',
+    difficulty: 3,
+    category: 'Data Compression',
+    what: [
+      'Builds an optimal <strong>prefix-free binary code</strong> — no codeword is a prefix of another.',
+      'Characters that appear <em>more frequently</em> get shorter codes; rare ones get longer codes.',
+      '<strong>Build a min-heap</strong> of all characters weighted by frequency.',
+      '<strong>Repeatedly merge</strong> the two lowest-frequency nodes into a new parent node until one tree remains.',
+      'Read codewords by tracing paths from root to leaf: left edge = 0, right edge = 1.',
+      'Achieves <strong>optimal compression</strong> for fixed-symbol coding; typically 20–50% size reduction.',
+    ],
+    story: `<strong>Sinag</strong> the dragonfish communicates in light pulses. Her most common signal — "safe depth" — appears thousands of times per dive. Her rarest signal — "leaking core" — almost never. Fixed-length codes waste 8 bits on "safe depth" just like "leaking core."
+
+Sinag builds a frequency tree: merge the two rarest signals first into a parent node. Repeat. The root emerges. Now "safe depth" needs only 2 pulses. "Leaking core" might use 9 — but it almost never fires. Total signal length: dramatically reduced.`,
+    complexity: { time: 'O(n log n)', space: 'O(n)', note: 'n = number of distinct symbols; n−1 merge operations.' },
+    demo: 'huffman',
+    demoLabel: 'Watch Huffman Coding',
+  },
+
+  32: {
+    id: 32,
+    name: 'Backtracking',
+    zone: 'caverns',
+    emoji: '🦞',
+    tagline: 'Try Every Path, Prune Dead Ends',
+    difficulty: 3,
+    category: 'Problem Solving Strategies',
+    what: [
+      'A general technique for solving constraint satisfaction problems by <strong>systematic trial and error</strong>.',
+      'Builds a <strong>state-space tree</strong>: each node represents a partial solution.',
+      'At each node, try each available option in turn.',
+      '<strong>Prune</strong> a branch the moment a constraint is violated — no point exploring further.',
+      'Backtrack to the parent and try the next option when a branch is fully exhausted or pruned.',
+      'Classic applications: N-Queens, Sudoku, maze solving, graph coloring.',
+    ],
+    story: `<strong>Tao</strong> the isopod has lived in these crystal caverns for thirty years. He navigates mazes by trying every passage in order. When one passage dead-ends or loops back — he reverses exactly one step and tries the next passage. He never exits until every possible path from his current position has been explored.
+
+"But how do you know when to stop?" asks Yumi.
+"I stop when I have found the exit, or when I have proven it does not exist," says Tao, without turning around. "There is no other kind of stopping."`,
+    complexity: { time: 'O(bᵈ) worst', space: 'O(d)', note: 'b = branching factor, d = depth. Pruning reduces the actual search dramatically.' },
+    demo: 'backtracking',
+    demoLabel: 'Watch Backtracking',
+  },
+
+  33: {
+    id: 33,
+    name: 'Branch and Bound',
+    zone: 'caverns',
+    emoji: '🦐',
+    tagline: 'Prune with a Promise',
+    difficulty: 4,
+    category: 'Problem Solving Strategies',
+    what: [
+      'An enhancement of backtracking for <strong>optimization problems</strong> — finding the best solution, not just any valid one.',
+      'Maintains the <strong>best solution found so far</strong> (current bound).',
+      'Before exploring a branch, compute an <strong>optimistic bound</strong> — the best possible outcome reachable from here.',
+      '<strong>Prune</strong> any branch whose optimistic bound cannot beat the current best — even without fully exploring it.',
+      'Combines backtracking\'s completeness with a smarter pruning criterion.',
+      'Applications: Traveling Salesman, 0/1 Knapsack, integer programming.',
+    ],
+    story: `<strong>Budhi</strong> the mantis shrimp does not just try every path — she estimates. Before entering a crystal passage, she calculates the best possible gems she could collect through it. If even her most optimistic estimate falls short of the gems she already has secured — she does not enter.
+
+"Tao explores everything," she tells the crew. "I explore only what might be better than what I already have. We cover the same ground. I finish first."
+
+The mathematician in the crew mutters that this is only true <em>on average</em>. Budhi does not appear to care.`,
+    complexity: { time: 'O(bᵈ) worst, much better with tight bounds', space: 'O(d)', note: 'Quality of the bounding function determines how much pruning occurs.' },
+    demo: 'branch-bound',
+    demoLabel: 'Watch Branch and Bound',
+  },
 };
 
 export const ZONE_THEMES: Record<string, ZoneTheme> = {
@@ -532,5 +706,8 @@ export const ZONE_THEMES: Record<string, ZoneTheme> = {
   twilight:       { bg: 'linear-gradient(180deg, #03045e 0%, #1a0533 50%, #0a0a1a 100%)', light: false },
   bioluminescent: { bg: 'linear-gradient(180deg, #020014 0%, #050520 50%, #000008 100%)', light: false },
   trench:         { bg: 'linear-gradient(180deg, #000008 0%, #02000a 50%, #000000 100%)', light: false },
+  abyss:          { bg: 'linear-gradient(180deg, #000000 0%, #001a0d 40%, #003322 70%, #001a0d 100%)', light: false },
+  vents:          { bg: 'linear-gradient(180deg, #1a0000 0%, #3d0e00 30%, #220500 70%, #0d0000 100%)', light: false },
+  caverns:        { bg: 'linear-gradient(180deg, #000010 0%, #090020 40%, #130030 70%, #050010 100%)', light: false },
   seafloor:       { bg: 'linear-gradient(180deg, #000000 0%, #0a0505 50%, #120800 100%)', light: false },
 };

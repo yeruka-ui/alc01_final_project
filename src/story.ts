@@ -9,6 +9,7 @@ import { ALGORITHMS } from './data/algorithms';
 import { showTutorial } from './data/tutorials';
 import { showDemo } from './demos';
 import { Overworld, setOverworldCallbacks } from './overworld';
+import { playTransition, isTransitionActive } from './transition';
 
 /* ── DOM helpers ─────────────────────────────────────────────── */
 const $id  = (id: string) => document.getElementById(id);
@@ -114,6 +115,7 @@ function setupReplay(): void {
 /* ── Input listeners ─────────────────────────────────────────── */
 function setupInputListeners(): void {
   document.addEventListener('click', e => {
+    if (isTransitionActive()) return;
     if (isOverworldOpen()) return;
     if (waitingInput) return;
     if ((e.target as Element).closest('#demo-overlay, .quiz-opt, .quiz-continue, .algo-demo-btn, #replay-btn, #map-btn')) return;
@@ -121,6 +123,7 @@ function setupInputListeners(): void {
   });
 
   document.addEventListener('keydown', e => {
+    if (isTransitionActive()) return;
     if (isOverworldOpen()) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
@@ -186,7 +189,7 @@ function setupMapButton(): void {
   const btn = $id('map-btn');
   if (!btn) return;
   btn.addEventListener('click', () => {
-    Overworld.show(true);
+    playTransition(() => Overworld.show(true));
   });
 }
 
@@ -210,9 +213,11 @@ function enterZone(
   if (activeWrap) activeWrap.classList.add('active-zone');
 
   updateHUD(meta);
+  showZoneTitle(meta.name);
 
-  if (slotL) { slotL.innerHTML = ''; gsap.from(slotL, {x:-120, opacity:0, duration:.8, ease:'back.out(1.2)'}); }
-  if (slotR) { slotR.innerHTML = ''; gsap.from(slotR, {x: 120, opacity:0, duration:.8, ease:'back.out(1.2)'}); }
+  if (slotL) slotL.innerHTML = '';
+  if (slotR) slotR.innerHTML = '';
+  _activeChars[zoneId] = { left: null, right: null };
 
   if (bubble) {
     bubble.classList.remove('visible');
@@ -251,12 +256,241 @@ function updateHUD(meta: typeof ZONE_ORDER[0]): void {
   }
 }
 
+/* ── Scene asset panel (image + optional sound) ──────────────── */
+let _sceneAudio: HTMLAudioElement | null = null;
+
+function showSceneImg(src: string, sound?: string, large?: boolean): void {
+  const wrap  = document.getElementById('scene-asset-wrap');
+  const img   = document.getElementById('scene-asset-img') as HTMLImageElement | null;
+  const close = document.getElementById('scene-asset-close');
+  if (!wrap || !img) return;
+  if (close) close.onclick = hideSceneImg;
+  img.classList.toggle('large', !!large);
+
+  const load = () => {
+    img.src = src;
+    // Force animation restart so the wiggle replays on every new image
+    img.style.animation = 'none';
+    void img.offsetWidth;
+    img.style.animation = '';
+    if (sound) {
+      if (_sceneAudio) _sceneAudio.pause();
+      _sceneAudio = new Audio(sound);
+      _sceneAudio.play().catch(() => {});
+    }
+  };
+
+  if (wrap.classList.contains('hidden')) {
+    wrap.classList.remove('hidden', 'fading-out');
+    load();
+  } else {
+    // Crossfade: briefly dim current image, swap, replay animation
+    img.style.transition = 'opacity 0.3s ease';
+    img.style.opacity    = '0';
+    setTimeout(() => {
+      img.style.transition = '';
+      img.style.opacity    = '';
+      load();
+    }, 300);
+  }
+}
+
+function hideSceneImg(): void {
+  const wrap = document.getElementById('scene-asset-wrap');
+  const img  = document.getElementById('scene-asset-img') as HTMLImageElement | null;
+  if (!wrap || wrap.classList.contains('hidden')) return;
+  wrap.classList.add('fading-out');
+  setTimeout(() => {
+    wrap.classList.add('hidden');
+    wrap.classList.remove('fading-out');
+    if (img) img.src = '';
+    if (_sceneAudio) { _sceneAudio.pause(); _sceneAudio = null; }
+  }, 400);
+}
+
+/* ── Zone title card ─────────────────────────────────────────── */
+let _zoneTitleTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showZoneTitle(name: string): void {
+  const card = document.getElementById('zone-title-card');
+  const text = document.getElementById('zone-title-text');
+  if (!card || !text) return;
+
+  if (_zoneTitleTimer !== null) { clearTimeout(_zoneTitleTimer); _zoneTitleTimer = null; }
+
+  text.textContent = name;
+  card.classList.remove('hidden');
+  // Restart the CSS animation by forcing a reflow
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+
+  _zoneTitleTimer = setTimeout(() => {
+    card.classList.add('hidden');
+    _zoneTitleTimer = null;
+  }, 2900);
+}
+
+/* ── Background animations ───────────────────────────────────── */
+let _bgAnimFrame: number | null = null;
+let _bgAnimT0    = 0;
+
+function showBgAnim(name: string): void {
+  const wrap = document.getElementById('bg-anim-wrap');
+  if (!wrap) return;
+  wrap.classList.remove('hidden');
+  if (name === 'slab-stack' && _bgAnimFrame === null) _startSlabAnim();
+}
+
+function hideBgAnim(): void {
+  if (_bgAnimFrame !== null) { cancelAnimationFrame(_bgAnimFrame); _bgAnimFrame = null; }
+  document.getElementById('bg-anim-wrap')?.classList.add('hidden');
+}
+
+// Tower of Hanoi for 3 disks: [fromPeg, toPeg], pegs 0=left 1=mid 2=right
+const _HMOVES: [number,number][] = [[0,2],[0,1],[2,1],[0,2],[1,0],[1,2],[0,2]];
+const _HMOVE_MS  = 1500;
+const _HPAUSE_MS = 2200;
+const _HTOTAL_MS = _HMOVES.length * _HMOVE_MS + _HPAUSE_MS;
+
+function _hStateAt(n: number): number[][] {
+  const s: number[][] = [[0,1,2],[],[]];
+  for (let i = 0; i < n; i++) { const [f,t] = _HMOVES[i]; s[t].push(s[f].pop()!); }
+  return s;
+}
+
+function _ease(x: number): number {
+  return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2,3)/2;
+}
+
+function _startSlabAnim(): void {
+  const canvas = document.getElementById('slab-anim-canvas') as HTMLCanvasElement | null;
+  if (!canvas) return;
+
+  // Fit canvas pixels to CSS display size (called once, not every frame)
+  canvas.width  = canvas.offsetWidth  || 520;
+  canvas.height = canvas.offsetHeight || 300;
+
+  // Disk visual widths as fraction of canvas width, colour stops [light,mid,dark]
+  const DW = [0.30, 0.21, 0.13];
+  const DH = 22, DGAP = 6;
+  const DC: [string,string,string][] = [
+    ['#c4a87a','#9a7a52','#5e4428'],
+    ['#b89868','#907048','#5a3e20'],
+    ['#a88858','#7e6040','#4e3418'],
+  ];
+  const PEG_W = 11;
+
+  _bgAnimT0 = 0;
+
+  const frame = (ts: number) => {
+    if (_bgAnimFrame === null) return;
+    if (!_bgAnimT0) _bgAnimT0 = ts;
+
+    const W = canvas.width, H = canvas.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, W, H);
+
+    const groundY = H * 0.84;
+    const pegTop  = H * 0.10;
+    const pegX    = [W*0.22, W*0.50, W*0.78];
+
+    // Ground stone
+    const gg = ctx.createLinearGradient(0, groundY, 0, groundY + 18);
+    gg.addColorStop(0, '#9a7a52'); gg.addColorStop(1, '#4a3018');
+    ctx.fillStyle = gg;
+    ctx.fillRect(W*0.04, groundY, W*0.92, 18);
+    ctx.fillStyle = 'rgba(255,210,150,.2)';
+    ctx.fillRect(W*0.04, groundY, W*0.92, 3);
+
+    // Pegs
+    for (const px of pegX) {
+      const pg = ctx.createLinearGradient(px - PEG_W/2, 0, px + PEG_W/2, 0);
+      pg.addColorStop(0,'#2e2214'); pg.addColorStop(0.4,'#7a5c38'); pg.addColorStop(1,'#2e2214');
+      ctx.fillStyle = pg;
+      ctx.fillRect(px - PEG_W/2, pegTop, PEG_W, groundY - pegTop);
+    }
+
+    // Animation timing
+    const elapsed   = ts - _bgAnimT0;
+    const inLoop    = elapsed % _HTOTAL_MS;
+    const inPause   = inLoop >= _HMOVES.length * _HMOVE_MS;
+    const moveIdx   = Math.min(Math.floor(inLoop / _HMOVE_MS), _HMOVES.length - 1);
+    const moveT     = (inLoop % _HMOVE_MS) / _HMOVE_MS;
+
+    const before    = _hStateAt(inPause ? _HMOVES.length : moveIdx);
+    const [fp, tp]  = inPause ? [-1,-1] : _HMOVES[moveIdx];
+    const movingD   = (!inPause && fp >= 0 && before[fp].length > 0) ? before[fp][before[fp].length - 1] : -1;
+
+    const diskY = (si: number) => groundY - si * (DH + DGAP) - DH/2;
+    const arcY  = pegTop - 20;
+
+    // Flying disk position
+    let flyX = 0, flyY = 0;
+    if (movingD >= 0) {
+      const fx   = pegX[fp], tx = pegX[tp];
+      const fromY = diskY(before[fp].length - 1);
+      const toY   = diskY(_hStateAt(moveIdx + 1)[tp].length - 1);
+      if (moveT < 0.28) {
+        const p = _ease(moveT / 0.28);
+        flyX = fx; flyY = fromY + (arcY - fromY) * p;
+      } else if (moveT < 0.72) {
+        const p = _ease((moveT - 0.28) / 0.44);
+        flyX = fx + (tx - fx) * p; flyY = arcY;
+      } else {
+        const p = _ease((moveT - 0.72) / 0.28);
+        flyX = tx; flyY = arcY + (toY - arcY) * p;
+      }
+    }
+
+    // Draw a disk
+    const drawDisk = (di: number, cx: number, cy: number) => {
+      const dw = DW[di] * W;
+      const [lt, md, dk] = DC[di];
+      const grad = ctx.createLinearGradient(cx, cy - DH/2, cx, cy + DH/2);
+      grad.addColorStop(0, lt); grad.addColorStop(0.45, md); grad.addColorStop(1, dk);
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - dw/2, cy - DH/2, dw, DH);
+      // top highlight bevel
+      ctx.fillStyle = 'rgba(255,210,150,.28)';
+      ctx.fillRect(cx - dw/2, cy - DH/2, dw, 4);
+      // crack lines for stone texture
+      ctx.strokeStyle = `rgba(40,24,8,.35)`; ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const lx = cx - dw/2 + dw * i/4;
+        ctx.beginPath(); ctx.moveTo(lx-2, cy-DH/2+5); ctx.lineTo(lx+3, cy+DH/2-5); ctx.stroke();
+      }
+    };
+
+    // Stationary disks
+    for (let p = 0; p < 3; p++) {
+      before[p].forEach((di, si) => {
+        if (!inPause && di === movingD && p === fp) return;
+        drawDisk(di, pegX[p], diskY(si));
+      });
+    }
+    // Flying disk on top
+    if (movingD >= 0) drawDisk(movingD, flyX, flyY);
+
+    _bgAnimFrame = requestAnimationFrame(frame);
+  };
+
+  _bgAnimFrame = requestAnimationFrame(frame);
+}
+
 /* ── Show current line ───────────────────────────────────────── */
 function showLine(): void {
   if (!currentZone) return;
   if (lineIndex >= scene.length) { sceneEnd(); return; }
 
   const line = scene[lineIndex];
+
+  // Always clear any scene image at line start — characters and text must be fully visible while typing
+  hideSceneImg();
+
+  // Start or stop background animation
+  if (line.bgAnim) showBgAnim(line.bgAnim);
+  else hideBgAnim();
 
   if (line.demo) {
     waitingInput = true;
@@ -288,22 +522,16 @@ function showLine(): void {
     wrapEl.classList.remove('char-left', 'char-right');
     if (!isNarr && line.side) {
       wrapEl.classList.add(`char-${line.side}`);
-    } else {
-      wrapEl.style.top        = '';
-      wrapEl.style.left       = '';
-      wrapEl.style.transform  = '';
-      wrapEl.style.marginLeft = '';
     }
   }
 
   if (!isNarr && portraitEl) setPortrait(portraitEl, char);
   if (speakerEl) {
-    speakerEl.textContent = isNarr ? 'Narrator' : char.name;
+    speakerEl.textContent = isNarr ? '' : char.name;
   }
 
   if (!isNarr && line.side) {
     updateStage(line, zoneId);
-    if (wrapEl) positionBubble(wrapEl, char, zoneId, line.side);
   }
 
   typeText(textEl, line.t, () => {
@@ -357,63 +585,20 @@ function advance(): void {
   if (!currentZone || waitingInput) return;
   const line = scene[lineIndex] || null;
   if (isTyping) { if (line) finishTyping(line); return; }
+
+  // If this line has a scene image and it hasn't been shown yet, show it
+  // on this click instead of advancing — next click will advance.
+  if (line?.sceneImg) {
+    const wrap = document.getElementById('scene-asset-wrap');
+    if (wrap?.classList.contains('hidden')) {
+      showSceneImg(line.sceneImg.src, line.sceneImg.sound, line.sceneImg.large);
+      return;
+    }
+  }
+
   $id(`${currentZone}-text`)?.classList.remove('awaiting-click');
   lineIndex++;
   showLine();
-}
-
-/* ── Bubble positioning ──────────────────────────────────────── */
-function positionBubble(wrapEl: HTMLElement, char: typeof CHARACTERS[string], zoneId: string, side: string): void {
-  const run = () => requestAnimationFrame(() => {
-    const slot = $id(`${zoneId}-${side === 'left' ? 'L' : 'R'}`);
-    if (!wrapEl) return;
-
-    let headVY: number | undefined;
-    let slotMidX: number | undefined;
-
-    if (slot) {
-      const sr  = slot.getBoundingClientRect();
-      slotMidX  = sr.left + sr.width * 0.5;
-
-      const emoji = slot.querySelector('.char-emoji') as HTMLElement | null;
-      const img   = slot.querySelector('img.char-img') as HTMLImageElement | null;
-      if (emoji) {
-        const er = emoji.getBoundingClientRect();
-        headVY = er.top + er.height * 0.2;
-      } else if (img && img.naturalHeight > 0) {
-        const nat = img.naturalWidth / img.naturalHeight;
-        const slt = sr.width / sr.height;
-        let imgH: number, imgTop: number;
-        if (nat <= slt) {
-          imgH = sr.height; imgTop = sr.top;
-        } else {
-          imgH = sr.width / nat;
-          imgTop = sr.bottom - imgH;
-        }
-        headVY = imgTop + imgH * 0.15;
-      }
-    }
-    if (headVY === undefined || isNaN(headVY)) {
-      headVY = window.innerHeight * (char.headY ?? 0.35);
-    }
-
-    const bubbleH  = wrapEl.offsetHeight || 120;
-    const targetVY = headVY - bubbleH - 18;
-    wrapEl.style.top = `${Math.max(targetVY, 56)}px`;
-
-    if (slotMidX !== undefined && !isNaN(slotMidX)) {
-      const halfW    = (wrapEl.offsetWidth || 540) * 0.5;
-      const clampedX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, slotMidX));
-      wrapEl.style.left      = `${clampedX}px`;
-      wrapEl.style.transform = 'translateX(-50%)';
-      wrapEl.style.marginLeft = '0';
-    }
-  });
-
-  run();
-  const slot = $id(`${zoneId}-${side === 'left' ? 'L' : 'R'}`);
-  const img  = slot?.querySelector('img.char-img') as HTMLImageElement | null;
-  if (img && !img.complete) img.addEventListener('load', run, { once: true });
 }
 
 /* ── Stage management ────────────────────────────────────────── */
@@ -434,7 +619,7 @@ function updateStage(line: typeof scene[0], zoneId: string): void {
 
     if (char.img) {
       const img = document.createElement('img') as HTMLImageElement;
-      img.className = 'char-img';
+      img.className = char.img?.includes('/crew/') ? 'char-img crew-char' : 'char-img';
       img.alt = char.name;
       img.onerror = () => {
         slot.innerHTML = '';
@@ -452,12 +637,10 @@ function updateStage(line: typeof scene[0], zoneId: string): void {
       slot.appendChild(span);
     }
 
-    gsap.from(slot, {
-      x: line.side === 'left' ? -60 : 60,
-      opacity: 0,
-      duration: .5,
-      ease: 'back.out(1.5)',
-    });
+    gsap.fromTo(slot,
+      { x: line.side === 'left' ? -60 : 60, opacity: 0 },
+      { x: 0, opacity: 1, duration: .5, ease: 'back.out(1.5)', overwrite: true }
+    );
   }
 
   slot.classList.remove('inactive');
@@ -492,7 +675,7 @@ function showQuiz(quiz: NonNullable<typeof scene[0]['q']>, zoneId: string): void
   waitingInput = true;
 
   const panelEl = $id(`${zoneId}-quiz`);
-  if (!panelEl) { waitingInput = false; if (lenis) lenis.start(); return; }
+  if (!panelEl) { waitingInput = false; return; }
 
   panelEl.classList.remove('hidden');
   panelEl.innerHTML = `
@@ -558,7 +741,7 @@ function sceneEnd(): void {
   }
 
   if (meta.next) {
-    gsap.delayedCall(1.4, () => transitionToZone(meta.next!));
+    gsap.delayedCall(1.4, () => playTransition(() => transitionToZone(meta.next!)));
   }
 }
 
@@ -568,7 +751,7 @@ function esc(s: string): string {
 }
 
 /* ── Called by Overworld when player starts ──────────────────── */
-export function startStory(): void {
+export function startStory(startZone: string = 'dock'): void {
   const hudEl    = $id('hud');
   const trackEl  = $id('sub-track');
   if (hudEl)   hudEl.style.display = '';
@@ -581,24 +764,28 @@ export function startStory(): void {
   const dockMeta = ZONE_ORDER.find(z => z.id === 'dock');
   if (!dockEl || !dockMeta) return;
 
+  // Always anchor currentZone at dock so transitionToZone has a valid "from"
   dockEl.classList.add('active-page');
   gsap.set(dockEl, { opacity: 0, y: 0 });
-  gsap.to(dockEl, { opacity: 1, duration: 0.8, ease: 'power2.out' });
-
   currentZone = 'dock';
   lineIndex   = 0;
   scene       = SCENES['dock'] || [];
-  updateHUD(dockMeta);
   updateSubmarineProgress('dock');
-
   document.querySelectorAll('.zone-dialog-wrap').forEach(w => w.classList.remove('active-zone'));
-  const dockWrap = document.querySelector('.zone-dialog-wrap[data-zone="dock"]');
-  if (dockWrap) dockWrap.classList.add('active-zone');
 
-  const bubble = $id('dock-bubble');
-  if (bubble) {
-    bubble.classList.add('visible');
-    setTimeout(showLine, 300);
+  if (startZone === 'dock') {
+    gsap.to(dockEl, { opacity: 1, duration: 0.8, ease: 'power2.out' });
+    updateHUD(dockMeta);
+    const dockWrap = document.querySelector('.zone-dialog-wrap[data-zone="dock"]');
+    if (dockWrap) dockWrap.classList.add('active-zone');
+    const bubble = $id('dock-bubble');
+    if (bubble) {
+      bubble.classList.add('visible');
+      setTimeout(showLine, 300);
+    }
+  } else {
+    // Skip dock — transition directly to the selected zone
+    transitionToZone(startZone);
   }
 }
 
@@ -616,13 +803,15 @@ export function setupStartButton(): void {
     setTimeout(() => {
       if (loadScreen) loadScreen.style.display = 'none';
 
-      const owScreen = $id('overworld-screen');
-      if (owScreen) {
-        owScreen.style.display = '';
-        Overworld.init();
-      } else {
-        startStory();
-      }
+      playTransition(() => {
+        const owScreen = $id('overworld-screen');
+        if (owScreen) {
+          owScreen.style.display = '';
+          Overworld.init();
+        } else {
+          startStory();
+        }
+      });
     }, 700);
   });
 }

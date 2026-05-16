@@ -22,6 +22,8 @@ export interface SceneLine {
   t: string;
   side?: 'left' | 'right';
   demo?: string;
+  sceneImg?: { src: string; sound?: string; large?: boolean };
+  bgAnim?: string;
   q?: QuizData;
   badge?: string;
   mood?: string;
@@ -117,6 +119,17 @@ export interface DemosAPI {
   drawTopoGraph(): void;
   runTopo(): void;
   runInterpolation(vals: number[]): void;
+  runHeapSort(vals: number[]): void;
+  resetHeapSort(vals: number[]): void;
+  initMSTGraph(type: string): void;
+  runMST(type: string): void;
+  initDijkstra(): void;
+  runDijkstra(): void;
+  runHuffman(text: string): void;
+  resetNQueens(): void;
+  runNQueens(n: number): void;
+  resetBnB(): void;
+  runBnB(): void;
 }
 
 declare global {

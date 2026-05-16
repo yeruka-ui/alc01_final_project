@@ -43,6 +43,13 @@ const DEMO_TITLES: Record<string, string> = {
   'graph-basics':     '🕸️ Graph Representation',
   'topo-sort':        '🔗 Topological Sort',
   'interpolation':    '📐 Interpolation Search',
+  'heap-sort':        '🌿 Heapsort',
+  'prim':             "🌿 Prim's Algorithm — Minimum Spanning Tree",
+  'kruskal':          "🦐 Kruskal's Algorithm — Minimum Spanning Tree",
+  'dijkstra':         "🐟 Dijkstra's Algorithm — Shortest Path",
+  'huffman':          '🐡 Huffman Coding — Optimal Prefix Codes',
+  'backtracking':     '🦞 Backtracking — N-Queens Problem',
+  'branch-bound':     '🦐 Branch and Bound — 0/1 Knapsack',
 };
 
 /* ── HTML Builders ──────────────────────────────────────────── */
@@ -65,16 +72,28 @@ function buildDemoHTML(id: string): string {
     case 'graph-basics':      return buildGraphBasics();
     case 'topo-sort':         return buildTopoSort();
     case 'interpolation':     return buildInterpolation();
+    case 'heap-sort':         return buildHeapSort();
+    case 'prim':              return buildMST('prim');
+    case 'kruskal':           return buildMST('kruskal');
+    case 'dijkstra':          return buildDijkstra();
+    case 'huffman':           return buildHuffman();
+    case 'backtracking':      return buildNQueens();
+    case 'branch-bound':      return buildBranchBound();
     default: return '<p class="demo-intro">Demo coming soon!</p>';
   }
 }
 
 function initDemo(id: string): void {
   switch (id) {
-    case 'hanoi':     window.Demos.resetHanoi();      break;
-    case 'dfs':       window.Demos.drawGraph('dfs');  break;
-    case 'bfs':       window.Demos.drawGraph('bfs');  break;
-    case 'topo-sort': window.Demos.drawTopoGraph();   break;
+    case 'hanoi':        window.Demos.resetHanoi();          break;
+    case 'dfs':          window.Demos.drawGraph('dfs');      break;
+    case 'bfs':          window.Demos.drawGraph('bfs');      break;
+    case 'topo-sort':    window.Demos.drawTopoGraph();       break;
+    case 'prim':         window.Demos.initMSTGraph('prim');  break;
+    case 'kruskal':      window.Demos.initMSTGraph('krl');   break;
+    case 'dijkstra':     window.Demos.initDijkstra();        break;
+    case 'backtracking': window.Demos.resetNQueens();        break;
+    case 'branch-bound': window.Demos.resetBnB();            break;
   }
 }
 
@@ -153,7 +172,7 @@ function renderHanoi(n: number): void {
       d.style.display    = 'flex';
       d.style.alignItems = 'center';
       d.style.justifyContent = 'center';
-      el.prepend(d);
+      el.appendChild(d);
     });
   });
 }
@@ -302,27 +321,27 @@ function buildGraph(type: string): string {
 ================================================================ */
 function buildGraphBasics(): string {
   return `
-<p class="demo-intro">A <strong>graph</strong> is a set of <span style="color:#80d8ff">vertices (nodes)</span> connected by <span style="color:#ffd740">edges</span>. Every map, network, and relationship can be modeled as a graph.</p>
+<p class="demo-intro">A <strong>graph</strong> is a set of <span style="color:#0a4a58">vertices (nodes)</span> connected by <span style="color:#7a3500">edges</span>. Every map, network, and relationship can be modeled as a graph.</p>
 <div style="display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;">
-  <div style="flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;">
-    <div style="font-family:'Fredoka One',cursive;color:#80d8ff;margin-bottom:10px;">Adjacency Matrix</div>
-    <table style="border-collapse:collapse;font-family:'Courier New',monospace;font-size:.8rem;color:rgba(255,255,255,.7);">
-      <tr><th style="padding:4px 8px;color:rgba(255,255,255,.4)"> </th><th style="padding:4px 8px">A</th><th style="padding:4px 8px">B</th><th style="padding:4px 8px">C</th></tr>
-      <tr><td style="padding:4px 8px;color:rgba(255,255,255,.4)">A</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px;color:#66bb6a">1</td><td style="padding:4px 8px;color:#66bb6a">1</td></tr>
-      <tr><td style="padding:4px 8px;color:rgba(255,255,255,.4)">B</td><td style="padding:4px 8px;color:#66bb6a">1</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px">0</td></tr>
-      <tr><td style="padding:4px 8px;color:rgba(255,255,255,.4)">C</td><td style="padding:4px 8px;color:#66bb6a">1</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px">0</td></tr>
+  <div style="flex:1;min-width:180px;background:rgba(30,15,0,.04);border:1px solid rgba(30,15,0,.15);border-radius:12px;padding:16px;">
+    <div style="font-family:'Fredoka One',cursive;color:#0a4a58;margin-bottom:10px;">Adjacency Matrix</div>
+    <table style="border-collapse:collapse;font-family:'Courier New',monospace;font-size:.8rem;color:rgba(30,15,0,.8);">
+      <tr><th style="padding:4px 8px;color:rgba(30,15,0,.45)"> </th><th style="padding:4px 8px">A</th><th style="padding:4px 8px">B</th><th style="padding:4px 8px">C</th></tr>
+      <tr><td style="padding:4px 8px;color:rgba(30,15,0,.45)">A</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px;color:#1a5c2a">1</td><td style="padding:4px 8px;color:#1a5c2a">1</td></tr>
+      <tr><td style="padding:4px 8px;color:rgba(30,15,0,.45)">B</td><td style="padding:4px 8px;color:#1a5c2a">1</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px">0</td></tr>
+      <tr><td style="padding:4px 8px;color:rgba(30,15,0,.45)">C</td><td style="padding:4px 8px;color:#1a5c2a">1</td><td style="padding:4px 8px">0</td><td style="padding:4px 8px">0</td></tr>
     </table>
-    <p style="font-size:.72rem;color:rgba(255,255,255,.35);margin-top:8px;">O(V²) space — fast single-edge lookup.</p>
+    <p style="font-size:.72rem;color:rgba(30,15,0,.4);margin-top:8px;">O(V²) space — fast single-edge lookup.</p>
   </div>
-  <div style="flex:1;min-width:180px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;">
-    <div style="font-family:'Fredoka One',cursive;color:#66bb6a;margin-bottom:10px;">Adjacency List</div>
-    <div style="font-family:'Courier New',monospace;font-size:.85rem;color:rgba(255,255,255,.7);line-height:2.1;">
+  <div style="flex:1;min-width:180px;background:rgba(30,15,0,.04);border:1px solid rgba(30,15,0,.15);border-radius:12px;padding:16px;">
+    <div style="font-family:'Fredoka One',cursive;color:#1a5c2a;margin-bottom:10px;">Adjacency List</div>
+    <div style="font-family:'Courier New',monospace;font-size:.85rem;color:rgba(30,15,0,.8);line-height:2.1;">
       A → [B, C]<br>B → [A]<br>C → [A]
     </div>
-    <p style="font-size:.72rem;color:rgba(255,255,255,.35);margin-top:8px;">O(V+E) space — efficient for sparse graphs.</p>
+    <p style="font-size:.72rem;color:rgba(30,15,0,.4);margin-top:8px;">O(V+E) space — efficient for sparse graphs.</p>
   </div>
 </div>
-<p style="font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.5;">Use <strong>adjacency matrix</strong> for dense graphs. Use <strong>adjacency list</strong> for sparse graphs (most real-world ones).</p>`;
+<p style="font-size:.82rem;color:rgba(30,15,0,.55);line-height:1.5;">Use <strong>adjacency matrix</strong> for dense graphs. Use <strong>adjacency list</strong> for sparse graphs (most real-world ones).</p>`;
 }
 
 /* ================================================================
@@ -377,6 +396,145 @@ function randArr(len: number, min: number, max: number): number[] {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   return pool.slice(0, len);
+}
+
+/* ================================================================
+   DEMO: HEAP SORT
+================================================================ */
+function buildHeapSort(): string {
+  const vals = [38, 14, 52, 27, 9, 43, 31, 7];
+  const maxV = 60;
+  const bars = vals.map((v, i) =>
+    `<div class="sort-bar" id="hs-${i}" style="height:${Math.round((v/maxV)*130)}px">
+      <div class="bar-val">${v}</div>
+    </div>`
+  ).join('');
+  return `
+<p class="demo-intro">Watch Heapsort: Phase 1 builds a max-heap in O(n), Phase 2 extracts the max n−1 times at O(log n) each.</p>
+<div class="sort-stage" style="margin-bottom:12px;">${bars}</div>
+<div id="hs-phase" style="font-size:.82rem;color:#ffd740;margin-bottom:6px;font-weight:600;">Ready</div>
+<div id="hs-st" class="demo-status">Press Build Heap, then Extract.</div>
+<div class="demo-controls">
+  <button class="demo-btn primary" onclick="Demos.runHeapSort([38,14,52,27,9,43,31,7])">▶ Run Heapsort</button>
+  <button class="demo-btn" onclick="Demos.resetHeapSort([38,14,52,27,9,43,31,7])">↺ Reset</button>
+</div>
+<div class="demo-log" id="hs-log"></div>`;
+}
+
+/* ================================================================
+   DEMO: PRIM'S / KRUSKAL'S MST
+================================================================ */
+const MST_NODES = [
+  { id:0, l:'A', x:80,  y:60  },
+  { id:1, l:'B', x:200, y:30  },
+  { id:2, l:'C', x:320, y:80  },
+  { id:3, l:'D', x:80,  y:160 },
+  { id:4, l:'E', x:200, y:140 },
+  { id:5, l:'F', x:320, y:180 },
+];
+const MST_EDGES: [number,number,number][] = [
+  [0,1,4],[0,3,2],[1,2,5],[1,4,6],[2,5,8],[3,4,3],[4,5,7],[1,3,9],[2,4,1],
+];
+
+function buildMST(variant: string): string {
+  const id = variant === 'prim' ? 'prim' : 'krl';
+  const label = variant === 'prim' ? "Prim's" : "Kruskal's";
+  const btn = variant === 'prim' ? 'prim' : 'krl';
+  return `
+<p class="demo-intro">${label} Algorithm finds the Minimum Spanning Tree — connecting all nodes with minimum total edge weight (n−1 edges, no cycles).</p>
+<svg id="${id}-svg" width="400" height="220" style="background:rgba(255,255,255,.06);border-radius:12px;display:block;margin-bottom:10px;"></svg>
+<div id="${id}-cost" style="font-size:.9rem;color:#ffd740;margin-bottom:6px;">Total MST cost: —</div>
+<div id="${id}-st" class="demo-status">Press Run to watch ${label} build the MST step by step.</div>
+<div class="demo-controls">
+  <button class="demo-btn primary" onclick="Demos.runMST('${btn}')">▶ Run ${label}</button>
+  <button class="demo-btn" onclick="Demos.initMSTGraph('${btn}')">↺ Reset</button>
+</div>
+<div class="demo-log" id="${id}-log"></div>`;
+}
+
+/* ================================================================
+   DEMO: DIJKSTRA
+================================================================ */
+const DIJK_NODES = [
+  { id:0, l:'S', x:60,  y:110 },
+  { id:1, l:'A', x:170, y:50  },
+  { id:2, l:'B', x:170, y:170 },
+  { id:3, l:'C', x:280, y:50  },
+  { id:4, l:'D', x:280, y:170 },
+  { id:5, l:'T', x:380, y:110 },
+];
+const DIJK_EDGES: [number,number,number][] = [
+  [0,1,7],[0,2,9],[1,2,4],[1,3,15],[2,4,11],[3,5,6],[4,5,13],[3,4,5],[2,3,3],
+];
+
+function buildDijkstra(): string {
+  return `
+<p class="demo-intro">Dijkstra's finds the cheapest path from S to every other node. Non-negative weights only.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
+  <svg id="dijk-svg" width="420" height="220" style="background:rgba(255,255,255,.06);border-radius:12px;flex-shrink:0;"></svg>
+  <div id="dijk-table" style="font-family:monospace;font-size:.78rem;line-height:1.6;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;min-width:140px;"></div>
+</div>
+<div id="dijk-st" class="demo-status" style="margin-top:8px;">Press Run to find shortest paths from S.</div>
+<div class="demo-controls">
+  <button class="demo-btn primary" onclick="Demos.runDijkstra()">▶ Run Dijkstra's</button>
+  <button class="demo-btn" onclick="Demos.initDijkstra()">↺ Reset</button>
+</div>
+<div class="demo-log" id="dijk-log"></div>`;
+}
+
+/* ================================================================
+   DEMO: HUFFMAN CODING
+================================================================ */
+function buildHuffman(): string {
+  return `
+<p class="demo-intro">Enter text to see Huffman coding build an optimal prefix-free code. Frequent characters get shorter codes.</p>
+<div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap;">
+  <input id="huff-input" type="text" value="AABRACADABRA" maxlength="30"
+    style="flex:1;min-width:160px;padding:8px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+           border-radius:8px;color:#fff;font-size:.95rem;font-family:monospace;">
+  <button class="demo-btn primary" onclick="Demos.runHuffman((document.getElementById('huff-input') as HTMLInputElement).value)">▶ Encode</button>
+</div>
+<div id="huff-freq" style="margin-bottom:10px;"></div>
+<div id="huff-codes" style="margin-bottom:10px;"></div>
+<div id="huff-result" style="font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.6;"></div>`;
+}
+
+/* ================================================================
+   DEMO: N-QUEENS (BACKTRACKING)
+================================================================ */
+function buildNQueens(): string {
+  return `
+<p class="demo-intro">Backtracking places N queens on an N×N board so none attack each other. Branches are pruned when a conflict is detected.</p>
+<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+  <label style="font-size:.85rem;color:rgba(255,255,255,.6);">Board size N =</label>
+  <select id="nq-n" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:#fff;padding:4px 8px;font-size:.9rem;">
+    <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+  </select>
+  <span id="nq-count" style="font-size:.82rem;color:#66bb6a;margin-left:8px;"></span>
+</div>
+<div id="nq-board" style="margin-bottom:10px;display:inline-block;"></div>
+<div id="nq-st" class="demo-status">Press Run to watch backtracking place the queens.</div>
+<div class="demo-controls">
+  <button class="demo-btn primary" onclick="Demos.runNQueens(parseInt((document.getElementById('nq-n') as HTMLSelectElement).value))">▶ Run Backtracking</button>
+  <button class="demo-btn" onclick="Demos.resetNQueens()">↺ Reset</button>
+</div>
+<div class="demo-log" id="nq-log" style="max-height:120px;"></div>`;
+}
+
+/* ================================================================
+   DEMO: BRANCH AND BOUND (0/1 KNAPSACK)
+================================================================ */
+function buildBranchBound(): string {
+  return `
+<p class="demo-intro">Branch and Bound solves 0/1 Knapsack optimally. At each node it computes an optimistic bound — if the bound can't beat the best found, the branch is pruned.</p>
+<p style="font-size:.82rem;color:rgba(255,255,255,.6);margin-bottom:10px;">Capacity = 15. Items: (value/weight) — A:10/5, B:6/4, C:12/6, D:8/3, E:5/2</p>
+<div id="bnb-best" style="font-size:.9rem;color:#ffd740;margin-bottom:8px;">Best value found: 0</div>
+<div id="bnb-st" class="demo-status">Press Run to watch Branch and Bound explore the solution tree.</div>
+<div class="demo-controls">
+  <button class="demo-btn primary" onclick="Demos.runBnB()">▶ Run Branch &amp; Bound</button>
+  <button class="demo-btn" onclick="Demos.resetBnB()">↺ Reset</button>
+</div>
+<div class="demo-log" id="bnb-log" style="max-height:200px;"></div>`;
 }
 
 /* ================================================================
@@ -756,18 +914,18 @@ window.Demos = {
       const l=document.createElementNS(ns,'line');
       l.setAttribute('x1',String(G_NODES[a].x));l.setAttribute('y1',String(G_NODES[a].y));
       l.setAttribute('x2',String(G_NODES[b].x));l.setAttribute('y2',String(G_NODES[b].y));
-      l.setAttribute('stroke','rgba(255,255,255,.2)');l.setAttribute('stroke-width','2');
+      l.setAttribute('stroke','rgba(30,15,0,.2)');l.setAttribute('stroke-width','2');
       svg.appendChild(l);
     });
     G_NODES.forEach(n=>{
       const g=document.createElementNS(ns,'g');
       const c=document.createElementNS(ns,'circle');
       c.setAttribute('cx',String(n.x));c.setAttribute('cy',String(n.y));c.setAttribute('r','16');
-      c.setAttribute('fill','rgba(255,255,255,.08)');c.setAttribute('stroke','rgba(255,255,255,.3)');
+      c.setAttribute('fill','rgba(30,15,0,.07)');c.setAttribute('stroke','rgba(255,255,255,.3)');
       c.setAttribute('stroke-width','2');c.id=`${type}-n-${n.id}`;
       const t=document.createElementNS(ns,'text');
       t.setAttribute('x',String(n.x));t.setAttribute('y',String(n.y+5));t.setAttribute('text-anchor','middle');
-      t.setAttribute('fill','#fff');t.setAttribute('font-size','13');t.setAttribute('font-family','Fredoka One,sans-serif');
+      t.setAttribute('fill','#1e0f00');t.setAttribute('font-size','13');t.setAttribute('font-family','Fredoka One,sans-serif');
       t.textContent=n.l;g.appendChild(c);g.appendChild(t);svg.appendChild(g);
     });
     const log=document.getElementById(`${type}-g-log`); if(log) log.innerHTML='';
@@ -792,7 +950,7 @@ window.Demos = {
       if(i>=steps.length){if(st)st.textContent='All nodes visited!';return;}
       const s=steps[i];
       const nc=document.getElementById(`${type}-n-${s.n}`);
-      if(nc){nc.setAttribute('fill',type==='dfs'?'#80d8ff':'#66bb6a');}
+      if(nc){nc.setAttribute('fill',type==='dfs'?'#2979b0':'#2d7a3a');}
       if(st)st.textContent=s.msg;
       if(log){const ln=document.createElement('div');ln.className='log-line';ln.textContent=`Step ${i+1}: ${s.msg}`;log.appendChild(ln);log.scrollTop=log.scrollHeight;}
       i++;setTimeout(play,700);
@@ -808,24 +966,24 @@ window.Demos = {
     const marker=document.createElementNS(ns,'marker');
     marker.setAttribute('id','arr');marker.setAttribute('markerWidth','8');marker.setAttribute('markerHeight','8');
     marker.setAttribute('refX','6');marker.setAttribute('refY','3');marker.setAttribute('orient','auto');
-    const poly=document.createElementNS(ns,'polygon');poly.setAttribute('points','0 0, 6 3, 0 6');poly.setAttribute('fill','rgba(255,255,255,.4)');
+    const poly=document.createElementNS(ns,'polygon');poly.setAttribute('points','0 0, 6 3, 0 6');poly.setAttribute('fill','rgba(30,15,0,.35)');
     marker.appendChild(poly);defs.appendChild(marker);svg.appendChild(defs);
     TOPO_EDGES.forEach(([a,b])=>{
       const l=document.createElementNS(ns,'line');
       l.setAttribute('x1',String(pos[a].x+16));l.setAttribute('y1',String(pos[a].y));
       l.setAttribute('x2',String(pos[b].x-16));l.setAttribute('y2',String(pos[b].y));
-      l.setAttribute('stroke','rgba(255,255,255,.3)');l.setAttribute('stroke-width','2');
+      l.setAttribute('stroke','rgba(30,15,0,.25)');l.setAttribute('stroke-width','2');
       l.setAttribute('marker-end','url(#arr)');svg.appendChild(l);
     });
     TOPO_NODES.forEach((n,i)=>{
       const g=document.createElementNS(ns,'g');
       const c=document.createElementNS(ns,'circle');
       c.setAttribute('cx',String(pos[i].x));c.setAttribute('cy',String(pos[i].y));c.setAttribute('r','14');
-      c.setAttribute('fill','rgba(255,255,255,.08)');c.setAttribute('stroke','rgba(255,255,255,.3)');c.setAttribute('stroke-width','2');
+      c.setAttribute('fill','rgba(30,15,0,.07)');c.setAttribute('stroke','rgba(30,15,0,.3)');c.setAttribute('stroke-width','2');
       c.id=`topo-n-${n.id}`;
       const t=document.createElementNS(ns,'text');
       t.setAttribute('x',String(pos[i].x));t.setAttribute('y',String(pos[i].y+5));t.setAttribute('text-anchor','middle');
-      t.setAttribute('fill','#fff');t.setAttribute('font-size','12');t.setAttribute('font-family','Fredoka One,sans-serif');
+      t.setAttribute('fill','#1e0f00');t.setAttribute('font-size','12');t.setAttribute('font-family','Fredoka One,sans-serif');
       t.textContent=n.l;g.appendChild(c);g.appendChild(t);svg.appendChild(g);
     });
     const order=document.getElementById('topo-order');if(order)order.innerHTML='';
@@ -854,10 +1012,10 @@ window.Demos = {
       const s=steps[i];
       if(s.n!==undefined){
         const nc=document.getElementById(`topo-n-${s.n}`);
-        if(nc){nc.setAttribute('fill','#ffd740');}
-        if(orderEl){const span=document.createElement('div');span.style.cssText='padding:4px 12px;background:rgba(255,215,64,.15);border:1px solid rgba(255,215,64,.3);border-radius:8px;font-family:Fredoka One,cursive;color:#ffd740;';span.textContent=TOPO_NODES[s.n].l;orderEl.appendChild(span);}
+        if(nc){nc.setAttribute('fill','#c07000');}
+        if(orderEl){const span=document.createElement('div');span.style.cssText='padding:4px 12px;background:rgba(180,90,0,.12);border:1px solid rgba(180,90,0,.3);border-radius:8px;font-family:Fredoka One,cursive;color:#7a3500;';span.textContent=TOPO_NODES[s.n].l;orderEl.appendChild(span);}
       }
-      if(s.enqueue!==undefined){const nc=document.getElementById(`topo-n-${s.enqueue}`);if(nc)nc.setAttribute('fill','rgba(128,216,255,.3)');}
+      if(s.enqueue!==undefined){const nc=document.getElementById(`topo-n-${s.enqueue}`);if(nc)nc.setAttribute('fill','rgba(10,74,88,.2)');}
       if(st)st.textContent=s.msg;
       if(log){const ln=document.createElement('div');ln.className='log-line';ln.textContent=s.msg;log.appendChild(ln);log.scrollTop=log.scrollHeight;}
       i++;setTimeout(play,650);
@@ -899,4 +1057,454 @@ window.Demos = {
     };
     play();
   },
+
+  /* ── Heapsort ─────────────────────────────────────────────── */
+  resetHeapSort(vals: number[]): void {
+    const maxV = Math.max(...vals);
+    vals.forEach((v, i) => {
+      const bar = document.getElementById(`hs-${i}`); if (!bar) return;
+      bar.style.height = `${Math.round((v / maxV) * 130)}px`;
+      const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
+      bar.className = 'sort-bar';
+    });
+    const st = document.getElementById('hs-st'); if (st) st.textContent = 'Press Run Heapsort.';
+    const ph = document.getElementById('hs-phase'); if (ph) ph.textContent = 'Ready';
+    const log = document.getElementById('hs-log'); if (log) log.innerHTML = '';
+  },
+
+  runHeapSort(origVals: number[]): void {
+    this.resetHeapSort(origVals);
+    const arr = [...origVals];
+    const n = arr.length;
+    const maxV = Math.max(...arr);
+    const barH = (v: number) => `${Math.round((v / maxV) * 130)}px`;
+    const steps: {arr: number[]; cmp: number[]; srt: number[]; phase: string; msg: string}[] = [];
+
+    const upd = (cmp: number[] = [], srt: number[] = [], phase = '', msg = '') =>
+      steps.push({ arr: [...arr], cmp, srt, phase, msg });
+
+    const heapify = (size: number, root: number) => {
+      let largest = root, l = 2*root+1, r = 2*root+2;
+      upd([root, l, r].filter(x => x < size), Array.from({length:n-size+1},(_,i)=>n-1-i).filter(x=>x>=0), 'Build', `Heapify at ${root}: check children`);
+      if (l < size && arr[l] > arr[largest]) largest = l;
+      if (r < size && arr[r] > arr[largest]) largest = r;
+      if (largest !== root) {
+        [arr[root], arr[largest]] = [arr[largest], arr[root]];
+        upd([root, largest], [], 'Build', `Swap: ${arr[root]} ↕ ${arr[largest]}`);
+        heapify(size, largest);
+      }
+    };
+
+    for (let i = Math.floor(n/2)-1; i >= 0; i--) heapify(n, i);
+    upd([], [], 'Extract', 'Max-heap built! Begin extractions.');
+
+    for (let size = n-1; size > 0; size--) {
+      [arr[0], arr[size]] = [arr[size], arr[0]];
+      upd([0, size], Array.from({length:n-size},(_,i)=>n-1-i), 'Extract', `Extract max ${arr[size]} → sorted`);
+      heapify(size, 0);
+    }
+    steps.push({ arr:[...arr], cmp:[], srt:Array.from({length:n},(_,i)=>i), phase:'Done', msg:'Sorted! ✓' });
+
+    let si = 0;
+    const play = () => {
+      if (si >= steps.length) return;
+      const s = steps[si];
+      s.arr.forEach((v, i) => {
+        const bar = document.getElementById(`hs-${i}`); if (!bar) return;
+        bar.style.height = barH(v);
+        const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
+        bar.className = 'sort-bar';
+        if (s.cmp.includes(i)) bar.classList.add('comparing');
+        if (s.srt.includes(i)) bar.classList.add('sorted');
+      });
+      const ph = document.getElementById('hs-phase'); if (ph) ph.textContent = s.phase;
+      const st = document.getElementById('hs-st'); if (st) st.textContent = s.msg;
+      if (s.msg) {
+        const log = document.getElementById('hs-log');
+        if (log) { const ln = document.createElement('div'); ln.className='log-line'; ln.textContent=s.msg; log.appendChild(ln); log.scrollTop=log.scrollHeight; }
+      }
+      si++;
+      setTimeout(play, 300);
+    };
+    play();
+  },
+
+  /* ── MST (Prim's / Kruskal's) ─────────────────────────────── */
+  initMSTGraph(type: string): void {
+    const svgId = type === 'prim' ? 'prim-svg' : 'krl-svg';
+    const svg = document.getElementById(svgId); if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    const W = 400, H = 220;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    MST_EDGES.forEach(([a, b, w]) => {
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', String(MST_NODES[a].x)); line.setAttribute('y1', String(MST_NODES[a].y));
+      line.setAttribute('x2', String(MST_NODES[b].x)); line.setAttribute('y2', String(MST_NODES[b].y));
+      line.setAttribute('stroke', 'rgba(255,255,255,.2)'); line.setAttribute('stroke-width', '2');
+      line.id = `${type}-e-${a}-${b}`;
+      svg.appendChild(line);
+      const mx = (MST_NODES[a].x + MST_NODES[b].x) / 2, my = (MST_NODES[a].y + MST_NODES[b].y) / 2;
+      const wt = document.createElementNS(ns, 'text');
+      wt.setAttribute('x', String(mx)); wt.setAttribute('y', String(my - 4));
+      wt.setAttribute('text-anchor', 'middle'); wt.setAttribute('fill', 'rgba(255,255,255,.5)');
+      wt.setAttribute('font-size', '11'); wt.textContent = String(w);
+      svg.appendChild(wt);
+      void w;
+    });
+
+    MST_NODES.forEach(n => {
+      const g = document.createElementNS(ns, 'g');
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(n.x)); c.setAttribute('cy', String(n.y)); c.setAttribute('r', '18');
+      c.setAttribute('fill', 'rgba(255,255,255,.08)'); c.setAttribute('stroke', 'rgba(255,255,255,.3)'); c.setAttribute('stroke-width', '2');
+      c.id = `${type}-n-${n.id}`;
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', String(n.x)); t.setAttribute('y', String(n.y + 5)); t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('fill', '#fff'); t.setAttribute('font-size', '13'); t.setAttribute('font-family', 'Fredoka One,sans-serif');
+      t.textContent = n.l; g.appendChild(c); g.appendChild(t); svg.appendChild(g);
+    });
+
+    const cost = document.getElementById(`${type === 'prim' ? 'prim' : 'krl'}-cost`);
+    if (cost) cost.textContent = 'Total MST cost: —';
+    const st = document.getElementById(`${type === 'prim' ? 'prim' : 'krl'}-st`);
+    if (st) st.textContent = 'Press Run.';
+    const log = document.getElementById(`${type === 'prim' ? 'prim' : 'krl'}-log`);
+    if (log) log.innerHTML = '';
+  },
+
+  runMST(type: string): void {
+    this.initMSTGraph(type);
+    const pid = type === 'prim' ? 'prim' : 'krl';
+    const steps: {edge: [number,number]; cost: number; msg: string; total: number}[] = [];
+    const mst: [number,number][] = [];
+    let totalCost = 0;
+
+    if (type === 'prim') {
+      const inTree = new Set<number>([0]);
+      while (inTree.size < MST_NODES.length) {
+        let best: [number,number,number] | null = null;
+        MST_EDGES.forEach(([a,b,w]) => {
+          if ((inTree.has(a) && !inTree.has(b)) || (inTree.has(b) && !inTree.has(a))) {
+            if (!best || w < best[2]) best = [a,b,w];
+          }
+        });
+        if (!best) break;
+        const [a,b,w] = best as [number,number,number];
+        inTree.add(inTree.has(a) ? b : a);
+        mst.push([a,b]); totalCost += w;
+        steps.push({ edge:[a,b], cost:w, msg:`Add edge ${MST_NODES[a].l}–${MST_NODES[b].l} (cost ${w}) — cheapest connection to tree`, total:totalCost });
+      }
+    } else {
+      const parent = MST_NODES.map((_,i) => i);
+      const find = (x: number): number => parent[x] === x ? x : (parent[x] = find(parent[x]));
+      const union = (a: number, b: number) => { parent[find(a)] = find(b); };
+      const sorted = [...MST_EDGES].sort((a,b) => a[2]-b[2]);
+      sorted.forEach(([a,b,w]) => {
+        if (find(a) !== find(b)) {
+          union(a,b); mst.push([a,b]); totalCost += w;
+          steps.push({ edge:[a,b], cost:w, msg:`Edge ${MST_NODES[a].l}–${MST_NODES[b].l} (cost ${w}) — connects different components`, total:totalCost });
+        } else {
+          steps.push({ edge:[-1,-1], cost:0, msg:`Skip ${MST_NODES[a].l}–${MST_NODES[b].l} (cost ${w}) — would create a cycle`, total:totalCost });
+        }
+      });
+    }
+
+    const log = document.getElementById(`${pid}-log`);
+    const st  = document.getElementById(`${pid}-st`);
+    const cEl = document.getElementById(`${pid}-cost`);
+    let i = 0;
+    const play = () => {
+      if (i >= steps.length) { if (st) st.textContent = 'MST complete!'; return; }
+      const s = steps[i];
+      if (s.edge[0] >= 0) {
+        const [a,b] = s.edge;
+        const edgeEl = document.getElementById(`${type}-e-${a}-${b}`) || document.getElementById(`${type}-e-${b}-${a}`);
+        if (edgeEl) edgeEl.setAttribute('stroke', '#66bb6a'), edgeEl.setAttribute('stroke-width', '4');
+        document.getElementById(`${type}-n-${a}`)?.setAttribute('fill', '#1b5e20');
+        document.getElementById(`${type}-n-${b}`)?.setAttribute('fill', '#1b5e20');
+      }
+      if (cEl) cEl.textContent = `Total MST cost: ${s.total}`;
+      if (st) st.textContent = s.msg;
+      if (log) { const ln=document.createElement('div'); ln.className='log-line'+(s.edge[0]>=0?' log-ok':''); ln.textContent=s.msg; log.appendChild(ln); log.scrollTop=log.scrollHeight; }
+      i++; setTimeout(play, 900);
+    };
+    play();
+    void mst;
+  },
+
+  /* ── Dijkstra ─────────────────────────────────────────────── */
+  initDijkstra(): void {
+    const svg = document.getElementById('dijk-svg'); if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', '0 0 420 220');
+
+    const defs = document.createElementNS(ns, 'defs');
+    const marker = document.createElementNS(ns, 'marker');
+    marker.setAttribute('id','dijk-arr');marker.setAttribute('markerWidth','8');marker.setAttribute('markerHeight','8');
+    marker.setAttribute('refX','6');marker.setAttribute('refY','3');marker.setAttribute('orient','auto');
+    const poly = document.createElementNS(ns,'polygon'); poly.setAttribute('points','0 0,6 3,0 6'); poly.setAttribute('fill','rgba(255,255,255,.3)');
+    marker.appendChild(poly); defs.appendChild(marker); svg.appendChild(defs);
+
+    DIJK_EDGES.forEach(([a,b,w]) => {
+      const line = document.createElementNS(ns,'line');
+      line.setAttribute('x1',String(DIJK_NODES[a].x)); line.setAttribute('y1',String(DIJK_NODES[a].y));
+      line.setAttribute('x2',String(DIJK_NODES[b].x)); line.setAttribute('y2',String(DIJK_NODES[b].y));
+      line.setAttribute('stroke','rgba(255,255,255,.2)'); line.setAttribute('stroke-width','1.5');
+      line.setAttribute('marker-end','url(#dijk-arr)');
+      line.id = `dijk-e-${a}-${b}`; svg.appendChild(line);
+      const mx=(DIJK_NODES[a].x+DIJK_NODES[b].x)/2, my=(DIJK_NODES[a].y+DIJK_NODES[b].y)/2;
+      const wt=document.createElementNS(ns,'text');
+      wt.setAttribute('x',String(mx)); wt.setAttribute('y',String(my-4));
+      wt.setAttribute('text-anchor','middle'); wt.setAttribute('fill','rgba(255,255,255,.5)');
+      wt.setAttribute('font-size','10'); wt.textContent=String(w); svg.appendChild(wt);
+      void w;
+    });
+
+    DIJK_NODES.forEach(n => {
+      const g=document.createElementNS(ns,'g');
+      const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx',String(n.x)); c.setAttribute('cy',String(n.y)); c.setAttribute('r','16');
+      c.setAttribute('fill','rgba(255,255,255,.08)'); c.setAttribute('stroke','rgba(255,255,255,.3)'); c.setAttribute('stroke-width','2');
+      c.id=`dijk-n-${n.id}`;
+      const t=document.createElementNS(ns,'text');
+      t.setAttribute('x',String(n.x)); t.setAttribute('y',String(n.y+5)); t.setAttribute('text-anchor','middle');
+      t.setAttribute('fill','#fff'); t.setAttribute('font-size','12'); t.setAttribute('font-family','Fredoka One,sans-serif');
+      t.textContent=n.l; g.appendChild(c); g.appendChild(t); svg.appendChild(g);
+    });
+
+    const tbl = document.getElementById('dijk-table');
+    if (tbl) tbl.innerHTML = '<div style="color:rgba(255,255,255,.5);margin-bottom:4px;">Distance table</div>' +
+      DIJK_NODES.map(n=>`<div id="dijk-d-${n.id}">${n.l}: ∞</div>`).join('');
+    const st = document.getElementById('dijk-st'); if (st) st.textContent = 'Press Run.';
+    const log = document.getElementById('dijk-log'); if (log) log.innerHTML = '';
+  },
+
+  runDijkstra(): void {
+    this.initDijkstra();
+    const INF = 1e9;
+    const dist: number[] = DIJK_NODES.map((_,i) => i===0 ? 0 : INF);
+    const settled = new Set<number>();
+    const adj: {to:number;w:number}[][] = DIJK_NODES.map(()=>[]);
+    DIJK_EDGES.forEach(([a,b,w]) => { adj[a].push({to:b,w}); adj[b].push({to:a,w}); });
+    const steps: {settle:number; updates:{node:number;newDist:number}[]; msg:string}[] = [];
+
+    while (settled.size < DIJK_NODES.length) {
+      let u = -1, minD = INF;
+      DIJK_NODES.forEach((_,i) => { if (!settled.has(i) && dist[i] < minD) { minD=dist[i]; u=i; } });
+      if (u < 0) break;
+      settled.add(u);
+      const updates: {node:number;newDist:number}[] = [];
+      adj[u].forEach(({to,w}) => {
+        if (!settled.has(to) && dist[u]+w < dist[to]) { dist[to]=dist[u]+w; updates.push({node:to,newDist:dist[to]}); }
+      });
+      steps.push({ settle:u, updates, msg:`Settle ${DIJK_NODES[u].l} (dist=${dist[u]})` });
+    }
+
+    const log = document.getElementById('dijk-log'), st = document.getElementById('dijk-st');
+    let i = 0;
+    const play = () => {
+      if (i >= steps.length) { if(st) st.textContent='All shortest paths found!'; return; }
+      const s = steps[i];
+      document.getElementById(`dijk-n-${s.settle}`)?.setAttribute('fill','#29b6f6');
+      const dEl = document.getElementById(`dijk-d-${s.settle}`);
+      if (dEl) dEl.style.color = '#29b6f6';
+      s.updates.forEach(({node,newDist}) => {
+        const d=document.getElementById(`dijk-d-${node}`);
+        if(d){ d.textContent=`${DIJK_NODES[node].l}: ${newDist}`; d.style.color='#ffd740'; }
+      });
+      if (st) st.textContent = s.msg;
+      if (log) { const ln=document.createElement('div'); ln.className='log-line'; ln.textContent=s.msg + (s.updates.length?' → updated '+s.updates.map(u=>`${DIJK_NODES[u.node].l}=${u.newDist}`).join(', '):''); log.appendChild(ln); log.scrollTop=log.scrollHeight; }
+      i++; setTimeout(play, 800);
+    };
+    play();
+  },
+
+  /* ── Huffman Coding ───────────────────────────────────────── */
+  runHuffman(text: string): void {
+    if (!text) return;
+    const freqMap = new Map<string,number>();
+    for (const ch of text.toUpperCase()) freqMap.set(ch, (freqMap.get(ch)||0)+1);
+    const freq = [...freqMap.entries()].sort((a,b)=>b[1]-a[1]);
+
+    const freqEl = document.getElementById('huff-freq');
+    if (freqEl) {
+      freqEl.innerHTML = '<div style="font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:4px;">Frequencies:</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        freq.map(([ch,f])=>`<span style="background:rgba(255,255,255,.08);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;">${ch}:${f}</span>`).join('') +
+        '</div>';
+    }
+
+    interface HNode { ch:string; f:number; l?:HNode; r?:HNode; }
+    let heap: HNode[] = freq.map(([ch,f])=>({ch,f}));
+    while (heap.length > 1) {
+      heap.sort((a,b)=>a.f-b.f);
+      const l=heap.shift()!, r=heap.shift()!;
+      heap.push({ch:'',f:l.f+r.f,l,r});
+    }
+    const root = heap[0];
+    const codes = new Map<string,string>();
+    const walk = (node: HNode, code: string) => {
+      if (!node.l && !node.r) { codes.set(node.ch, code||'0'); return; }
+      if (node.l) walk(node.l, code+'0');
+      if (node.r) walk(node.r, code+'1');
+    };
+    walk(root, '');
+
+    const sorted = [...codes.entries()].sort((a,b)=>a[1].length-b[1].length);
+    const codesEl = document.getElementById('huff-codes');
+    if (codesEl) {
+      codesEl.innerHTML = '<div style="font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:4px;">Huffman codes:</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        sorted.map(([ch,code])=>`<span style="background:rgba(255,255,255,.08);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;">${ch}: <strong style="color:#ffd740">${code}</strong></span>`).join('') +
+        '</div>';
+    }
+
+    const fixed = 8 * text.length;
+    let huffBits = 0;
+    for (const ch of text.toUpperCase()) huffBits += (codes.get(ch)||'').length;
+    const pct = Math.round((1 - huffBits/fixed)*100);
+
+    const resEl = document.getElementById('huff-result');
+    if (resEl) {
+      resEl.innerHTML =
+        `<div>Fixed-length encoding: <strong>${fixed} bits</strong> (8 bits × ${text.length} chars)</div>` +
+        `<div>Huffman encoding:      <strong style="color:#66bb6a">${huffBits} bits</strong></div>` +
+        `<div>Compression:           <strong style="color:#ffd740">${pct}% smaller</strong></div>`;
+    }
+  },
+
+  /* ── N-Queens (Backtracking) ──────────────────────────────── */
+  resetNQueens(): void {
+    const nEl = document.getElementById('nq-n') as HTMLSelectElement | null;
+    const n = parseInt(nEl?.value || '4');
+    const board = document.getElementById('nq-board');
+    if (board) {
+      const cell = 36;
+      board.innerHTML = `<table style="border-collapse:collapse;">` +
+        Array.from({length:n}, (_,r) =>
+          `<tr>${Array.from({length:n}, (_,c) =>
+            `<td id="nq-${r}-${c}" style="width:${cell}px;height:${cell}px;background:${(r+c)%2?'rgba(255,255,255,.08)':'rgba(255,255,255,.03)'};border:1px solid rgba(255,255,255,.1);text-align:center;font-size:1.1rem;line-height:${cell}px;"></td>`
+          ).join('')}</tr>`
+        ).join('') + `</table>`;
+    }
+    const cnt = document.getElementById('nq-count'); if (cnt) cnt.textContent = '';
+    const st = document.getElementById('nq-st'); if (st) st.textContent = 'Press Run Backtracking.';
+    const log = document.getElementById('nq-log'); if (log) log.innerHTML = '';
+  },
+
+  runNQueens(n: number): void {
+    this.resetNQueens();
+    const steps: {row:number; col:number; action:'place'|'remove'|'prune'; msg:string; solutions:number}[] = [];
+    let solutions = 0;
+    const cols = new Set<number>(), diag1 = new Set<number>(), diag2 = new Set<number>();
+    const board: number[] = [];
+
+    const solve = (row: number) => {
+      if (row === n) { solutions++; steps.push({row:-1,col:-1,action:'place',msg:`✓ Solution #${solutions} found!`,solutions}); return; }
+      for (let col = 0; col < n; col++) {
+        if (cols.has(col)||diag1.has(row-col)||diag2.has(row+col)) {
+          steps.push({row,col,action:'prune',msg:`Prune (${row},${col}) — conflict detected`,solutions});
+          continue;
+        }
+        cols.add(col); diag1.add(row-col); diag2.add(row+col); board[row]=col;
+        steps.push({row,col,action:'place',msg:`Place queen at (${row},${col})`,solutions});
+        solve(row+1);
+        cols.delete(col); diag1.delete(row-col); diag2.delete(row+col);
+        steps.push({row,col,action:'remove',msg:`Remove queen at (${row},${col}) — backtrack`,solutions});
+      }
+    };
+    solve(0);
+
+    const cnt = document.getElementById('nq-count');
+    const st = document.getElementById('nq-st');
+    const log = document.getElementById('nq-log');
+    const queenState: (number|null)[] = Array(n).fill(null);
+    let i = 0, shown = 0;
+    const LIMIT = 120;
+    const play = () => {
+      if (i >= steps.length || shown >= LIMIT) {
+        if (cnt) cnt.textContent = `${solutions} solution(s) found`;
+        if (st) st.textContent = `Complete! ${solutions} solution(s) for N=${n}.`;
+        return;
+      }
+      const s = steps[i];
+      if (s.action === 'place' && s.row >= 0) {
+        queenState[s.row] = s.col;
+        const cell = document.getElementById(`nq-${s.row}-${s.col}`); if (cell) cell.textContent = '♛';
+      } else if (s.action === 'remove') {
+        if (queenState[s.row] === s.col) { queenState[s.row] = null; const cell = document.getElementById(`nq-${s.row}-${s.col}`); if (cell) cell.textContent = ''; }
+      }
+      if (st) st.textContent = s.msg;
+      if (log && s.action !== 'prune') {
+        const ln = document.createElement('div'); ln.className='log-line'+(s.msg.startsWith('✓')?' log-ok':'');
+        ln.textContent = s.msg; log.appendChild(ln); log.scrollTop = log.scrollHeight;
+      }
+      i++; shown++;
+      setTimeout(play, s.action==='prune'?60:260);
+    };
+    play();
+    void board;
+  },
+
+  /* ── Branch and Bound (0/1 Knapsack) ─────────────────────── */
+  resetBnB(): void {
+    const best = document.getElementById('bnb-best'); if (best) best.textContent = 'Best value found: 0';
+    const st = document.getElementById('bnb-st'); if (st) st.textContent = 'Press Run Branch & Bound.';
+    const log = document.getElementById('bnb-log'); if (log) log.innerHTML = '';
+  },
+
+  runBnB(): void {
+    this.resetBnB();
+    const items = [{name:'A',v:10,w:5},{name:'B',v:6,w:4},{name:'C',v:12,w:6},{name:'D',v:8,w:3},{name:'E',v:5,w:2}];
+    const CAP = 15;
+    items.sort((a,b)=>(b.v/b.w)-(a.v/a.w));
+
+    const bound = (idx:number, curW:number, curV:number): number => {
+      let remW=CAP-curW, b=curV;
+      for (let i=idx; i<items.length&&remW>0; i++) {
+        if (items[i].w<=remW){b+=items[i].v;remW-=items[i].w;}
+        else{b+=items[i].v*(remW/items[i].w);remW=0;}
+      }
+      return b;
+    };
+
+    let bestVal = 0;
+    const steps: {msg:string; bestVal:number; pruned?:boolean}[] = [];
+
+    const bnb = (idx:number, curW:number, curV:number, taken:string[]) => {
+      if (curW > CAP) { steps.push({msg:`✗ Weight ${curW} > cap (${CAP}) — prune`,bestVal,pruned:true}); return; }
+      if (curV > bestVal) { bestVal=curV; steps.push({msg:`★ New best: ${bestVal} (items: [${taken.join(',')||'none'}])`,bestVal}); }
+      if (idx >= items.length) return;
+      const b = bound(idx, curW, curV);
+      if (b <= bestVal) { steps.push({msg:`⊘ Bound ${b.toFixed(1)} ≤ best ${bestVal} — prune branch at item ${items[idx].name}`,bestVal,pruned:true}); return; }
+      const it=items[idx];
+      steps.push({msg:`Include ${it.name} (v=${it.v},w=${it.w}) → weight=${curW+it.w}`,bestVal});
+      bnb(idx+1, curW+it.w, curV+it.v, [...taken,it.name]);
+      steps.push({msg:`Exclude ${it.name} → try without`,bestVal});
+      bnb(idx+1, curW, curV, taken);
+    };
+    bnb(0, 0, 0, []);
+
+    const bestEl = document.getElementById('bnb-best');
+    const st = document.getElementById('bnb-st');
+    const log = document.getElementById('bnb-log');
+    let i = 0;
+    const play = () => {
+      if (i >= steps.length) { if(st) st.textContent=`Optimal value: ${bestVal} ✓`; return; }
+      const s = steps[i];
+      if (bestEl) bestEl.textContent = `Best value found: ${s.bestVal}`;
+      if (st) st.textContent = s.msg;
+      if (log) {
+        const ln=document.createElement('div');
+        ln.className='log-line'+(s.msg.startsWith('★')?' log-ok':s.pruned?' log-hi':'');
+        ln.textContent=s.msg; log.appendChild(ln); log.scrollTop=log.scrollHeight;
+      }
+      i++; setTimeout(play, s.pruned?150:400);
+    };
+    play();
+  },
+
 } satisfies DemosAPI;

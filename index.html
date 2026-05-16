@@ -47,6 +47,9 @@
       <div class="badge" data-c="octopus" title="Goyo the Octopus">🐙</div>
       <div class="badge" data-c="fish"    title="Fish Parade">🐟</div>
       <div class="badge" data-c="whales"  title="Two Deep-Sea Whales">🐋</div>
+      <div class="badge" data-c="mst"     title="Eel &amp; Amphipod">🐍</div>
+      <div class="badge" data-c="pilots"  title="Pilotfish &amp; Dragonfish">🐟</div>
+      <div class="badge" data-c="cavern"  title="Isopod &amp; Mantis Shrimp">🦞</div>
     </div>
   </div>
 </div>
@@ -269,8 +272,65 @@
     </div>
   </section>
 
+  <!--  THE ABYSS  -->
+  <section class="zone" id="zone-abyss" data-zone="abyss" data-depth="4000">
+    <div class="zone-bg abyss-bg">
+      <img src="assets/images/backgrounds/bg-abyss.png" alt="">
+    </div>
+    <div class="zone-stage">
+      <div class="stage-slot" id="abyss-L"></div>
+      <div class="stage-slot" id="abyss-R"></div>
+    </div>
+    <div class="zone-ui" id="abyss-ui">
+      <div class="zone-header">
+        <div class="zone-depth-chip">4000m</div>
+        <h2 class="zone-title">The Abyss</h2>
+      </div>
+      <div class="zone-algo-panel hidden" id="abyss-algo"></div>
+      <div class="zone-quiz-panel hidden" id="abyss-quiz"></div>
+    </div>
+  </section>
+
+  <!--  HYDROTHERMAL VENTS  -->
+  <section class="zone" id="zone-vents" data-zone="vents" data-depth="7000">
+    <div class="zone-bg vents-bg">
+      <img src="assets/images/backgrounds/bg-vents.png" alt="">
+    </div>
+    <div class="zone-stage">
+      <div class="stage-slot" id="vents-L"></div>
+      <div class="stage-slot" id="vents-R"></div>
+    </div>
+    <div class="zone-ui" id="vents-ui">
+      <div class="zone-header">
+        <div class="zone-depth-chip">7000m</div>
+        <h2 class="zone-title">The Hydrothermal Vents</h2>
+      </div>
+      <div class="zone-algo-panel hidden" id="vents-algo"></div>
+      <div class="zone-quiz-panel hidden" id="vents-quiz"></div>
+    </div>
+  </section>
+
+  <!--  CRYSTAL CAVERNS  -->
+  <section class="zone" id="zone-caverns" data-zone="caverns" data-depth="10000">
+    <div class="zone-bg caverns-bg">
+      <img src="assets/images/backgrounds/bg-caverns.png" alt="">
+    </div>
+    <div class="zone-stage">
+      <div class="stage-slot" id="caverns-L"></div>
+      <div class="stage-slot" id="caverns-R"></div>
+    </div>
+    <div class="zone-ui" id="caverns-ui">
+      <div class="zone-header">
+        <div class="zone-depth-chip">10000m</div>
+        <h2 class="zone-title">The Crystal Caverns</h2>
+      </div>
+      <div class="zone-algo-panel hidden" id="caverns-algo"></div>
+      <div class="zone-quiz-panel hidden" id="caverns-quiz"></div>
+    </div>
+  </section>
+
   <!--  SEAFLOOR  -->
-  <section class="zone" id="zone-seafloor" data-zone="seafloor" data-depth="3000">
+  <section class="zone" id="zone-seafloor" data-zone="seafloor" data-depth="11000">
     <div class="zone-bg seafloor-bg">
       <img src="assets/images/backgrounds/bg-seafloor.png" alt="">
     </div>
@@ -280,7 +340,7 @@
     </div>
     <div class="zone-ui" id="seafloor-ui">
       <div class="zone-header">
-        <div class="zone-depth-chip">3000m</div>
+        <div class="zone-depth-chip">11000m</div>
         <h2 class="zone-title">The Seafloor</h2>
       </div>
     </div>
@@ -306,106 +366,110 @@
 
 </div><!-- smooth-content -->
 
-<!-- ── DIALOG OVERLAY — outside smooth-content so viewport coords work ── -->
+<!-- ── DIALOG OVERLAY — fixed JRPG-style bottom bar ── -->
 <div id="dialog-overlay">
 
   <div class="zone-dialog-wrap" data-zone="dock">
     <div class="active-bubble" id="dock-bubble">
+      <div class="ab-speaker" id="dock-speaker"></div>
       <div class="ab-portrait" id="dock-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="dock-speaker"></div>
-        <div class="ab-text" id="dock-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="dock-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="shallows">
     <div class="active-bubble" id="shallows-bubble">
+      <div class="ab-speaker" id="shallows-speaker"></div>
       <div class="ab-portrait" id="shallows-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="shallows-speaker"></div>
-        <div class="ab-text" id="shallows-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="shallows-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="reef">
     <div class="active-bubble" id="reef-bubble">
+      <div class="ab-speaker" id="reef-speaker"></div>
       <div class="ab-portrait" id="reef-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="reef-speaker"></div>
-        <div class="ab-text" id="reef-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="reef-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="kelp">
     <div class="active-bubble" id="kelp-bubble">
+      <div class="ab-speaker" id="kelp-speaker"></div>
       <div class="ab-portrait" id="kelp-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="kelp-speaker"></div>
-        <div class="ab-text" id="kelp-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="kelp-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="openwater">
     <div class="active-bubble" id="openwater-bubble">
+      <div class="ab-speaker" id="openwater-speaker"></div>
       <div class="ab-portrait" id="openwater-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="openwater-speaker"></div>
-        <div class="ab-text" id="openwater-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="openwater-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="twilight">
     <div class="active-bubble" id="twilight-bubble">
+      <div class="ab-speaker" id="twilight-speaker"></div>
       <div class="ab-portrait" id="twilight-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="twilight-speaker"></div>
-        <div class="ab-text" id="twilight-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="twilight-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="bioluminescent">
     <div class="active-bubble" id="bioluminescent-bubble">
+      <div class="ab-speaker" id="bioluminescent-speaker"></div>
       <div class="ab-portrait" id="bioluminescent-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="bioluminescent-speaker"></div>
-        <div class="ab-text" id="bioluminescent-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="bioluminescent-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="trench">
     <div class="active-bubble" id="trench-bubble">
+      <div class="ab-speaker" id="trench-speaker"></div>
       <div class="ab-portrait" id="trench-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="trench-speaker"></div>
-        <div class="ab-text" id="trench-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="trench-text"></div></div>
+    </div>
+  </div>
+
+  <div class="zone-dialog-wrap" data-zone="abyss">
+    <div class="active-bubble" id="abyss-bubble">
+      <div class="ab-speaker" id="abyss-speaker"></div>
+      <div class="ab-portrait" id="abyss-portrait"></div>
+      <div class="ab-body"><div class="ab-text" id="abyss-text"></div></div>
+    </div>
+  </div>
+
+  <div class="zone-dialog-wrap" data-zone="vents">
+    <div class="active-bubble" id="vents-bubble">
+      <div class="ab-speaker" id="vents-speaker"></div>
+      <div class="ab-portrait" id="vents-portrait"></div>
+      <div class="ab-body"><div class="ab-text" id="vents-text"></div></div>
+    </div>
+  </div>
+
+  <div class="zone-dialog-wrap" data-zone="caverns">
+    <div class="active-bubble" id="caverns-bubble">
+      <div class="ab-speaker" id="caverns-speaker"></div>
+      <div class="ab-portrait" id="caverns-portrait"></div>
+      <div class="ab-body"><div class="ab-text" id="caverns-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="seafloor">
     <div class="active-bubble" id="seafloor-bubble">
+      <div class="ab-speaker" id="seafloor-speaker"></div>
       <div class="ab-portrait" id="seafloor-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="seafloor-speaker"></div>
-        <div class="ab-text" id="seafloor-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="seafloor-text"></div></div>
     </div>
   </div>
 
   <div class="zone-dialog-wrap" data-zone="victory">
     <div class="active-bubble" id="victory-bubble">
+      <div class="ab-speaker" id="victory-speaker"></div>
       <div class="ab-portrait" id="victory-portrait"></div>
-      <div class="ab-body">
-        <div class="ab-speaker" id="victory-speaker"></div>
-        <div class="ab-text" id="victory-text"></div>
-      </div>
+      <div class="ab-body"><div class="ab-text" id="victory-text"></div></div>
     </div>
   </div>
 
@@ -433,6 +497,30 @@
     <div id="demo-content"></div>
     <button id="demo-close">Got it — back to the story ▶</button>
   </div>
+</div>
+
+<!-- ── SCENE ASSET PANEL ──────────────────────────────────────── -->
+<div id="scene-asset-wrap" class="hidden">
+  <img id="scene-asset-img" alt="">
+  <button id="scene-asset-close" aria-label="Close">✕</button>
+</div>
+
+<!-- ── BACKGROUND ANIMATIONS ─────────────────────────────────── -->
+<div id="bg-anim-wrap" class="hidden">
+  <canvas id="slab-anim-canvas"></canvas>
+</div>
+
+<!-- ── ZONE TITLE CARD ────────────────────────────────────────── -->
+<div id="zone-title-card" class="hidden">
+  <span id="zone-title-text"></span>
+</div>
+
+<!-- ── VIDEO TRANSITION OVERLAY ──────────────────────────────── -->
+<div id="transition-overlay">
+  <video id="transition-video"
+         src="assets/videos/loading-screen.mp4"
+         playsinline
+         preload="auto"></video>
 </div>
 
 <script type="module" src="/src/main.ts"></script>
