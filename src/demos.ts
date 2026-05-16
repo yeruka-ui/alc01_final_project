@@ -401,22 +401,65 @@ function randArr(len: number, min: number, max: number): number[] {
 /* ================================================================
    DEMO: HEAP SORT
 ================================================================ */
+/* ─── Heapsort: tree node layout for n=8 ─── */
+const HS_VALS = [38, 14, 52, 27, 9, 43, 31, 7];
+const HS_POS: [number,number][] = [
+  [230, 32], [115, 95], [345, 95],
+  [57, 158], [173, 158], [289, 158], [403, 158],
+  [30, 218]
+];
+const HS_EDGES: [number,number][] = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7]];
+const HS_R = 21; // node radius
+
+function hsTreeSVG(vals: number[]): string {
+  const lines = HS_EDGES.map(([p, c]) => {
+    const [x1,y1] = HS_POS[p], [x2,y2] = HS_POS[c];
+    return `<line id="hse-${p}-${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+      stroke="rgba(255,255,255,.22)" stroke-width="2"/>`;
+  }).join('');
+  const nodes = vals.map((v, i) => {
+    const [cx, cy] = HS_POS[i];
+    return `<g id="hsn-${i}">
+      <circle cx="${cx}" cy="${cy}" r="${HS_R}" fill="#0d47a1"
+        stroke="rgba(100,180,255,.5)" stroke-width="1.5"
+        style="transition:fill .22s,stroke .22s"/>
+      <text id="hsv-${i}" x="${cx}" y="${cy+5}" text-anchor="middle"
+        fill="white" font-size="13" font-weight="700"
+        font-family="monospace">${v}</text>
+    </g>`;
+  }).join('');
+  return `<svg id="hs-tree" viewBox="0 0 460 246" width="100%" height="246"
+    style="background:rgba(255,255,255,.04);border-radius:12px;display:block;">
+    ${lines}${nodes}
+  </svg>`;
+}
+
 function buildHeapSort(): string {
-  const vals = [38, 14, 52, 27, 9, 43, 31, 7];
-  const maxV = 60;
-  const bars = vals.map((v, i) =>
-    `<div class="sort-bar" id="hs-${i}" style="height:${Math.round((v/maxV)*130)}px">
+  const maxV = Math.max(...HS_VALS);
+  const bars = HS_VALS.map((v, i) =>
+    `<div class="sort-bar" id="hs-${i}" style="height:${Math.round((v/maxV)*120)}px">
       <div class="bar-val">${v}</div>
-    </div>`
-  ).join('');
+    </div>`).join('');
   return `
-<p class="demo-intro">Watch Heapsort: Phase 1 builds a max-heap in O(n), Phase 2 extracts the max n−1 times at O(log n) each.</p>
-<div class="sort-stage" style="margin-bottom:12px;">${bars}</div>
-<div id="hs-phase" style="font-size:.82rem;color:#ffd740;margin-bottom:6px;font-weight:600;">Ready</div>
-<div id="hs-st" class="demo-status">Press Build Heap, then Extract.</div>
+<p class="demo-intro">Phase 1 heapifies into a max-heap in <strong>O(n)</strong>. Phase 2 extracts the root n−1 times at <strong>O(log n)</strong> each — the tree view shows every compare and swap live.</p>
+<div class="hs-viz">
+  <div class="hs-panel">
+    <div class="hs-panel-lbl">Binary Heap Tree</div>
+    ${hsTreeSVG(HS_VALS)}
+  </div>
+  <div class="hs-panel">
+    <div class="hs-panel-lbl">Array View</div>
+    <div class="sort-bars" id="hs-bars" style="height:130px;">${bars}</div>
+    <div class="hs-index-row">${HS_VALS.map((_,i)=>`<span>${i}</span>`).join('')}</div>
+  </div>
+</div>
+<div class="hs-status-row">
+  <span id="hs-phase" class="hs-badge">Ready</span>
+  <span id="hs-st" class="demo-status" style="margin:0;flex:1;">Press Run to start.</span>
+</div>
 <div class="demo-controls">
-  <button class="demo-btn primary" onclick="Demos.runHeapSort([38,14,52,27,9,43,31,7])">▶ Run Heapsort</button>
-  <button class="demo-btn" onclick="Demos.resetHeapSort([38,14,52,27,9,43,31,7])">↺ Reset</button>
+  <button class="demo-btn primary" onclick="Demos.runHeapSort(${JSON.stringify(HS_VALS)})">▶ Run Heapsort</button>
+  <button class="demo-btn" onclick="Demos.resetHeapSort(${JSON.stringify(HS_VALS)})">↺ Reset</button>
 </div>
 <div class="demo-log" id="hs-log"></div>`;
 }
@@ -490,13 +533,13 @@ function buildHuffman(): string {
 <p class="demo-intro">Enter text to see Huffman coding build an optimal prefix-free code. Frequent characters get shorter codes.</p>
 <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap;">
   <input id="huff-input" type="text" value="AABRACADABRA" maxlength="30"
-    style="flex:1;min-width:160px;padding:8px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
-           border-radius:8px;color:#fff;font-size:.95rem;font-family:monospace;">
-  <button class="demo-btn primary" onclick="Demos.runHuffman((document.getElementById('huff-input') as HTMLInputElement).value)">▶ Encode</button>
+    style="flex:1;min-width:160px;padding:8px 12px;background:rgba(42,20,0,.06);border:1px solid rgba(42,20,0,.2);
+           border-radius:8px;color:rgba(42,20,0,.9);font-size:.95rem;font-family:monospace;">
+  <button class="demo-btn primary" onclick="Demos.runHuffman(document.getElementById('huff-input').value)">▶ Encode</button>
 </div>
 <div id="huff-freq" style="margin-bottom:10px;"></div>
 <div id="huff-codes" style="margin-bottom:10px;"></div>
-<div id="huff-result" style="font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.6;"></div>`;
+<div id="huff-result" style="font-size:.82rem;color:rgba(42,20,0,.75);line-height:1.6;"></div>`;
 }
 
 /* ================================================================
@@ -515,7 +558,7 @@ function buildNQueens(): string {
 <div id="nq-board" style="margin-bottom:10px;display:inline-block;"></div>
 <div id="nq-st" class="demo-status">Press Run to watch backtracking place the queens.</div>
 <div class="demo-controls">
-  <button class="demo-btn primary" onclick="Demos.runNQueens(parseInt((document.getElementById('nq-n') as HTMLSelectElement).value))">▶ Run Backtracking</button>
+  <button class="demo-btn primary" onclick="Demos.runNQueens(parseInt(document.getElementById('nq-n').value))">▶ Run Backtracking</button>
   <button class="demo-btn" onclick="Demos.resetNQueens()">↺ Reset</button>
 </div>
 <div class="demo-log" id="nq-log" style="max-height:120px;"></div>`;
@@ -639,7 +682,6 @@ window.Demos = {
   },
 
   runMaxElem(vals: number[]): void {
-    const max  = Math.max(...vals);
     let mx = vals[0], step = 0;
     const st = document.getElementById('me-st');
     const tick = () => {
@@ -1062,10 +1104,18 @@ window.Demos = {
   resetHeapSort(vals: number[]): void {
     const maxV = Math.max(...vals);
     vals.forEach((v, i) => {
-      const bar = document.getElementById(`hs-${i}`); if (!bar) return;
-      bar.style.height = `${Math.round((v / maxV) * 130)}px`;
-      const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
-      bar.className = 'sort-bar';
+      const bar = document.getElementById(`hs-${i}`);
+      if (bar) {
+        bar.style.height = `${Math.round((v / maxV) * 120)}px`;
+        const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
+        bar.className = 'sort-bar';
+      }
+      const txt = document.getElementById(`hsv-${i}`); if (txt) txt.textContent = String(v);
+      const circ = document.querySelector(`#hsn-${i} circle`) as SVGCircleElement | null;
+      if (circ) {
+        circ.setAttribute('fill', '#0d47a1');
+        circ.setAttribute('stroke', 'rgba(100,180,255,.5)');
+      }
     });
     const st = document.getElementById('hs-st'); if (st) st.textContent = 'Press Run Heapsort.';
     const ph = document.getElementById('hs-phase'); if (ph) ph.textContent = 'Ready';
@@ -1077,54 +1127,90 @@ window.Demos = {
     const arr = [...origVals];
     const n = arr.length;
     const maxV = Math.max(...arr);
-    const barH = (v: number) => `${Math.round((v / maxV) * 130)}px`;
-    const steps: {arr: number[]; cmp: number[]; srt: number[]; phase: string; msg: string}[] = [];
+    const barH = (v: number) => `${Math.round((v / maxV) * 120)}px`;
 
-    const upd = (cmp: number[] = [], srt: number[] = [], phase = '', msg = '') =>
-      steps.push({ arr: [...arr], cmp, srt, phase, msg });
+    type HStep = { arr: number[]; cmp: number[]; srt: number[]; swap: boolean; phase: string; msg: string };
+    const steps: HStep[] = [];
+    const upd = (cmp: number[], srt: number[], phase: string, msg: string, swap = false) =>
+      steps.push({ arr: [...arr], cmp, srt, swap, phase, msg });
+
+    const sorted = (size: number) => Array.from({ length: n - size }, (_, i) => n - 1 - i);
 
     const heapify = (size: number, root: number) => {
-      let largest = root, l = 2*root+1, r = 2*root+2;
-      upd([root, l, r].filter(x => x < size), Array.from({length:n-size+1},(_,i)=>n-1-i).filter(x=>x>=0), 'Build', `Heapify at ${root}: check children`);
+      let largest = root;
+      const l = 2 * root + 1, r = 2 * root + 2;
+      const cmpSet = [root, l, r].filter(x => x < size);
+      upd(cmpSet, sorted(size), 'Build Heap', `Heapify node ${root}: comparing with children`);
       if (l < size && arr[l] > arr[largest]) largest = l;
       if (r < size && arr[r] > arr[largest]) largest = r;
       if (largest !== root) {
+        upd([root, largest], sorted(size), 'Build Heap', `Swap ${arr[root]} ↔ ${arr[largest]}`, true);
         [arr[root], arr[largest]] = [arr[largest], arr[root]];
-        upd([root, largest], [], 'Build', `Swap: ${arr[root]} ↕ ${arr[largest]}`);
+        upd([root, largest], sorted(size), 'Build Heap', `→ ${arr[root]} now at node ${root}`, false);
         heapify(size, largest);
       }
     };
 
-    for (let i = Math.floor(n/2)-1; i >= 0; i--) heapify(n, i);
-    upd([], [], 'Extract', 'Max-heap built! Begin extractions.');
+    upd([], sorted(n), 'Build Heap', 'Heapifying from last non-leaf node downward...');
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) heapify(n, i);
+    upd([], sorted(n), 'Extract Max', '✓ Max-heap ready — root is always the largest!');
 
-    for (let size = n-1; size > 0; size--) {
+    for (let size = n - 1; size > 0; size--) {
+      upd([0, size], sorted(size), 'Extract Max', `Extract root (${arr[0]}) → place at index ${size}`, true);
       [arr[0], arr[size]] = [arr[size], arr[0]];
-      upd([0, size], Array.from({length:n-size},(_,i)=>n-1-i), 'Extract', `Extract max ${arr[size]} → sorted`);
+      upd([0], sorted(size - 1 + 1), 'Extract Max', `${arr[size]} locked in place. Re-heapify...`);
       heapify(size, 0);
     }
-    steps.push({ arr:[...arr], cmp:[], srt:Array.from({length:n},(_,i)=>i), phase:'Done', msg:'Sorted! ✓' });
+    steps.push({ arr: [...arr], cmp: [], srt: Array.from({ length: n }, (_, i) => i), swap: false, phase: 'Done ✓', msg: 'Array fully sorted!' });
+
+    // Color palette
+    const C = {
+      idle:    ['#0d47a1', 'rgba(100,180,255,.5)'],
+      cmp:     ['#e65100', '#ffcc02'],
+      swap:    ['#b71c1c', '#ff8a80'],
+      srt:     ['#1b5e20', 'rgba(100,200,100,.4)'],
+    };
+    const applyNode = (i: number, col: string[]) => {
+      const circ = document.querySelector(`#hsn-${i} circle`) as SVGCircleElement | null;
+      if (circ) { circ.setAttribute('fill', col[0]); circ.setAttribute('stroke', col[1]); }
+    };
 
     let si = 0;
     const play = () => {
       if (si >= steps.length) return;
-      const s = steps[si];
+      const s = steps[si++];
+
       s.arr.forEach((v, i) => {
-        const bar = document.getElementById(`hs-${i}`); if (!bar) return;
-        bar.style.height = barH(v);
-        const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
-        bar.className = 'sort-bar';
-        if (s.cmp.includes(i)) bar.classList.add('comparing');
-        if (s.srt.includes(i)) bar.classList.add('sorted');
+        // Update bar
+        const bar = document.getElementById(`hs-${i}`);
+        if (bar) {
+          bar.style.height = barH(v);
+          const bv = bar.querySelector('.bar-val'); if (bv) bv.textContent = String(v);
+          bar.className = 'sort-bar';
+          if (s.srt.includes(i))                      bar.classList.add('sorted');
+          else if (s.swap && s.cmp.includes(i))        bar.classList.add('swapping');
+          else if (s.cmp.includes(i))                  bar.classList.add('comparing');
+        }
+        // Update tree node label
+        const txt = document.getElementById(`hsv-${i}`); if (txt) txt.textContent = String(v);
+        // Update tree node color
+        if (s.srt.includes(i))                         applyNode(i, C.srt);
+        else if (s.swap && s.cmp.includes(i))           applyNode(i, C.swap);
+        else if (s.cmp.includes(i))                     applyNode(i, C.cmp);
+        else                                             applyNode(i, C.idle);
       });
+
       const ph = document.getElementById('hs-phase'); if (ph) ph.textContent = s.phase;
-      const st = document.getElementById('hs-st'); if (st) st.textContent = s.msg;
-      if (s.msg) {
-        const log = document.getElementById('hs-log');
-        if (log) { const ln = document.createElement('div'); ln.className='log-line'; ln.textContent=s.msg; log.appendChild(ln); log.scrollTop=log.scrollHeight; }
+      const st = document.getElementById('hs-st');   if (st) st.textContent  = s.msg;
+      const log = document.getElementById('hs-log');
+      if (log && s.msg) {
+        const ln = document.createElement('div');
+        ln.className = 'log-line' + (s.swap ? ' log-hi' : s.phase === 'Done ✓' ? ' log-ok' : '');
+        ln.textContent = s.msg;
+        log.appendChild(ln);
+        log.scrollTop = log.scrollHeight;
       }
-      si++;
-      setTimeout(play, 300);
+      setTimeout(play, 340);
     };
     play();
   },
@@ -1331,9 +1417,9 @@ window.Demos = {
 
     const freqEl = document.getElementById('huff-freq');
     if (freqEl) {
-      freqEl.innerHTML = '<div style="font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:4px;">Frequencies:</div>' +
+      freqEl.innerHTML = '<div style="font-size:.78rem;color:rgba(42,20,0,.5);margin-bottom:4px;">Frequencies:</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-        freq.map(([ch,f])=>`<span style="background:rgba(255,255,255,.08);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;">${ch}:${f}</span>`).join('') +
+        freq.map(([ch,f])=>`<span style="background:rgba(42,20,0,.08);border:1px solid rgba(42,20,0,.15);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;color:rgba(42,20,0,.85);">${ch}:${f}</span>`).join('') +
         '</div>';
     }
 
@@ -1356,9 +1442,9 @@ window.Demos = {
     const sorted = [...codes.entries()].sort((a,b)=>a[1].length-b[1].length);
     const codesEl = document.getElementById('huff-codes');
     if (codesEl) {
-      codesEl.innerHTML = '<div style="font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:4px;">Huffman codes:</div>' +
+      codesEl.innerHTML = '<div style="font-size:.78rem;color:rgba(42,20,0,.5);margin-bottom:4px;">Huffman codes:</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-        sorted.map(([ch,code])=>`<span style="background:rgba(255,255,255,.08);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;">${ch}: <strong style="color:#ffd740">${code}</strong></span>`).join('') +
+        sorted.map(([ch,code])=>`<span style="background:rgba(42,20,0,.08);border:1px solid rgba(42,20,0,.15);border-radius:6px;padding:3px 8px;font-family:monospace;font-size:.85rem;color:rgba(42,20,0,.85);">${ch}: <strong style="color:#7a5a00">${code}</strong></span>`).join('') +
         '</div>';
     }
 
@@ -1371,8 +1457,8 @@ window.Demos = {
     if (resEl) {
       resEl.innerHTML =
         `<div>Fixed-length encoding: <strong>${fixed} bits</strong> (8 bits × ${text.length} chars)</div>` +
-        `<div>Huffman encoding:      <strong style="color:#66bb6a">${huffBits} bits</strong></div>` +
-        `<div>Compression:           <strong style="color:#ffd740">${pct}% smaller</strong></div>`;
+        `<div>Huffman encoding:      <strong style="color:#1a5c2a">${huffBits} bits</strong></div>` +
+        `<div>Compression:           <strong style="color:#7a5a00">${pct}% smaller</strong></div>`;
     }
   },
 

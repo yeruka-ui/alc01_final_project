@@ -571,7 +571,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: calc(var(--hud-h) + 12px) calc(var(--sub-w) + 24px) 140px; /* 140px clears dialogue bar */
+  padding: calc(var(--hud-h) + 12px) calc(var(--sub-w) + 24px) 190px; /* 190px clears dialogue bar + quiz continue btn */
   pointer-events: none;
   gap: 10px;
 }
@@ -747,6 +747,20 @@ body {
   opacity: .8;
 }
 @keyframes blink { 0%,100%{opacity:.8} 50%{opacity:0} }
+
+.quiz-prompt-hint {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  font-weight: 700;
+  color: #ffd740;
+  letter-spacing: .04em;
+  animation: quiz-hint-pulse 1.2s ease-in-out infinite;
+}
+@keyframes quiz-hint-pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .5; }
+}
 
 .ab-text.awaiting-click::after {
   content: 'tap anywhere to continue  ▾';
@@ -1355,6 +1369,58 @@ body {
   font-family: var(--font-ui);
 }
 
+/* ── Heapsort dual-panel layout ─────────────────────────────── */
+.hs-viz {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.hs-panel {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.hs-panel-lbl {
+  font-family: var(--font-ui);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 6px;
+}
+.hs-index-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 4px 0 0;
+}
+.hs-index-row span {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: .6rem;
+  color: rgba(255,255,255,.3);
+}
+.hs-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.hs-badge {
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: rgba(255,215,64,.15);
+  border: 1px solid rgba(255,215,64,.35);
+  color: #ffd740;
+  white-space: nowrap;
+}
+
 .demo-controls {
   display: flex;
   gap: 10px;
@@ -1512,24 +1578,109 @@ body {
 .topo-node.done    { background: rgba(102,187,106,.25); border-color: #66bb6a; color: #a5d6a7; }
 
 /* ── Seafloor Summary ───────────────────────────────────────── */
+/* Characters must render above the card grid */
+#zone-seafloor .zone-stage { z-index: 15; }
+
+#seafloor-ui {
+  justify-content: flex-start;
+  padding-bottom: 0;
+  overflow: visible;
+}
+.seafloor-scroll {
+  width: 100%;
+  margin-top: 50px; /* clear the absolute zone-header */
+  max-height: calc(100vh - var(--hud-h) - 130px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Only interactive when the seafloor zone is active */
+  pointer-events: none;
+  padding: 0 8px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.2) transparent;
+}
+#zone-seafloor.active-page .seafloor-scroll {
+  pointer-events: auto;
+}
+.seafloor-scroll::-webkit-scrollbar { width: 6px; }
+.seafloor-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 3px; }
 .algo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
 }
 .algo-card {
+  position: relative;
   background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.1);
-  border-radius: 12px;
-  padding: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  padding: 10px 8px;
   text-align: center;
-  transition: background .2s, transform .2s;
+  cursor: default;
+  transition: background .2s, transform .2s, border-color .2s;
 }
-.algo-card:hover { background: rgba(255,255,255,.1); transform: translateY(-3px); }
-.algo-card .ac-emoji { font-size: 1.8rem; display: block; margin-bottom: 6px; }
-.algo-card .ac-name  { font-family: var(--font-ui); font-size: .78rem; font-weight: 700; color: rgba(255,255,255,.7); }
-.algo-card .ac-zone  { font-size: .68rem; color: rgba(255,255,255,.35); margin-top: 4px; }
+.algo-card:hover {
+  background: rgba(255,255,255,.13);
+  border-color: rgba(255,255,255,.3);
+  transform: translateY(-2px);
+  z-index: 10;
+}
+.algo-card .ac-emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+.algo-card .ac-name  { font-family: var(--font-ui); font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.8); line-height: 1.2; }
+.algo-card .ac-zone  { font-size: .62rem; color: rgba(255,255,255,.35); margin-top: 3px; }
+
+/* JS-driven floating tooltip — appended to body, escapes scroll clipping */
+#algo-tooltip {
+  display: none;
+  position: fixed;
+  width: 220px;
+  background: rgba(8,8,28,.95);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px;
+  padding: 10px 13px;
+  pointer-events: none;
+  z-index: 10000;
+  box-shadow: 0 6px 24px rgba(0,0,0,.6);
+}
+#algo-tooltip .at-title {
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+#algo-tooltip .at-tag {
+  font-size: .7rem;
+  color: rgba(180,220,255,.75);
+  font-style: italic;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+#algo-tooltip .at-bullets {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+#algo-tooltip .at-bullets li {
+  font-size: .68rem;
+  color: rgba(255,255,255,.7);
+  padding: 2px 0 2px 10px;
+  position: relative;
+  line-height: 1.3;
+}
+#algo-tooltip .at-bullets li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: #4fc3f7;
+}
+#algo-tooltip .at-complexity {
+  font-size: .65rem;
+  color: rgba(255,255,255,.4);
+  margin-top: 4px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 5px;
+}
 
 /* ── Victory / Replay ───────────────────────────────────────── */
 #replay-wrap {

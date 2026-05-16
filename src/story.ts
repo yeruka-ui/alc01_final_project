@@ -9,7 +9,7 @@ import { ALGORITHMS } from './data/algorithms';
 import { showTutorial } from './data/tutorials';
 import { showDemo } from './demos';
 import { Overworld, setOverworldCallbacks } from './overworld';
-import { playTransition, isTransitionActive } from './transition';
+import { playTransition, isTransitionActive, startBgMusic } from './transition';
 
 /* ── DOM helpers ─────────────────────────────────────────────── */
 const $id  = (id: string) => document.getElementById(id);
@@ -89,10 +89,23 @@ function buildSeafloorSummary(): void {
   const el = $id('seafloor-ui');
   if (!el) return;
 
+  // Single floating tooltip appended to body so it escapes the scroll container
+  let tt = document.getElementById('algo-tooltip') as HTMLDivElement | null;
+  if (!tt) {
+    tt = document.createElement('div');
+    tt.id = 'algo-tooltip';
+    document.body.appendChild(tt);
+  }
+  const tooltip = tt;
+
+  const scroll = document.createElement('div');
+  scroll.className = 'seafloor-scroll';
+
   const grid = document.createElement('div');
   grid.className = 'algo-grid';
 
   Object.values(ALGORITHMS).forEach(algo => {
+    const bullets = (algo.what || []).slice(0, 2).map(w => `<li>${w}</li>`).join('');
     const card = document.createElement('div');
     card.className = 'algo-card';
     card.innerHTML = `
@@ -100,10 +113,40 @@ function buildSeafloorSummary(): void {
       <div class="ac-name">${algo.name}</div>
       <div class="ac-zone">${algo.zone || ''}</div>
     `;
+
+    card.addEventListener('mouseenter', () => {
+      tooltip.innerHTML = `
+        <div class="at-title">${algo.emoji || ''} ${algo.name}</div>
+        <div class="at-tag">${algo.tagline || ''}</div>
+        ${bullets ? `<ul class="at-bullets">${bullets}</ul>` : ''}
+        <div class="at-complexity">⏱ ${algo.complexity?.time || '—'} &nbsp; 💾 ${algo.complexity?.space || '—'}</div>
+      `;
+      tooltip.style.display = 'block';
+    });
+
+    card.addEventListener('mousemove', (e: MouseEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      const tipW = tooltip.offsetWidth;
+      const tipH = tooltip.offsetHeight;
+      const margin = 12;
+      // Prefer above cursor; fall back to below if near top
+      const top = y - tipH - margin < margin ? y + margin : y - tipH - margin;
+      // Keep horizontally within viewport
+      const left = Math.max(margin, Math.min(x - tipW / 2, window.innerWidth - tipW - margin));
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    });
+
+    card.addEventListener('mouseleave', () => {
+      tooltip.style.display = 'none';
+    });
+
     grid.appendChild(card);
   });
 
-  el.appendChild(grid);
+  scroll.appendChild(grid);
+  el.appendChild(scroll);
 }
 
 /* ── Replay ──────────────────────────────────────────────────── */
@@ -207,6 +250,9 @@ function enterZone(
   currentZone = zoneId;
   lineIndex   = 0;
   scene       = SCENES[zoneId] || [];
+  // Hide the seafloor tooltip whenever we enter any zone
+  const tt = document.getElementById('algo-tooltip');
+  if (tt) tt.style.display = 'none';
 
   document.querySelectorAll('.zone-dialog-wrap').forEach(w => w.classList.remove('active-zone'));
   const activeWrap = document.querySelector(`.zone-dialog-wrap[data-zone="${zoneId}"]`);
@@ -692,23 +738,23 @@ function showQuiz(quiz: NonNullable<typeof scene[0]['q']>, zoneId: string): void
   panelEl.querySelectorAll('.quiz-opt').forEach(btn => {
     btn.addEventListener('click', () => handleQuiz(parseInt((btn as HTMLElement).dataset.idx || '0'), quiz, panelEl, zoneId));
   });
+
+  // Update dialogue bar text to direct the user to the quiz panel
+  const textEl = $id(`${zoneId}-text`);
+  if (textEl) textEl.innerHTML = '<span class="quiz-prompt-hint">☝ Pick an answer above to continue</span>';
 }
 
-function handleQuiz(idx: number, quiz: NonNullable<typeof scene[0]['q']>, panelEl: HTMLElement, zoneId: string): void {
+function handleQuiz(idx: number, quiz: NonNullable<typeof scene[0]['q']>, panelEl: HTMLElement, _zoneId: string): void {
   const correct = idx === quiz.ans;
   const opts = panelEl.querySelectorAll('.quiz-opt');
   opts.forEach(b => b.classList.add('disabled'));
   opts[idx].classList.add(correct ? 'correct' : 'wrong');
   if (!correct) opts[quiz.ans].classList.add('correct');
 
-  const fb = document.createElement('div');
-  fb.className = `quiz-feedback ${correct ? 'ok' : 'bad'}`;
-  fb.textContent = (quiz.fb && quiz.fb[idx]) || (correct ? 'Correct!' : 'Not quite — try to remember!');
-  panelEl.appendChild(fb);
-
+  // Continue button goes first (above feedback) so it's never behind the dialogue bar
   const contBtn = document.createElement('button');
   contBtn.className = 'quiz-continue';
-  contBtn.textContent = 'Continue ▶';
+  contBtn.textContent = correct ? 'Continue ▶' : 'Got it ▶';
   contBtn.addEventListener('click', () => {
     gsap.to(panelEl, {
       y: 20, opacity: 0, duration: .3, onComplete: () => {
@@ -721,7 +767,15 @@ function handleQuiz(idx: number, quiz: NonNullable<typeof scene[0]['q']>, panelE
     });
   });
   panelEl.appendChild(contBtn);
-  void zoneId;
+
+  const fb = document.createElement('div');
+  fb.className = `quiz-feedback ${correct ? 'ok' : 'bad'}`;
+  fb.textContent = (quiz.fb && quiz.fb[idx]) || (correct ? 'Correct!' : 'Not quite — try to remember!');
+  panelEl.appendChild(fb);
+
+  // Update dialogue bar hint
+  const textEl = $id(`${currentZone}-text`);
+  if (textEl) textEl.innerHTML = `<span class="quiz-prompt-hint">${correct ? '✓ Correct! Press Continue ▶ above.' : 'Not quite — Press Got it ▶ above.'}</span>`;
 }
 
 /* ── Scene end ────────────────────────────────────────────────── */
@@ -804,6 +858,7 @@ export function setupStartButton(): void {
       if (loadScreen) loadScreen.style.display = 'none';
 
       playTransition(() => {
+        startBgMusic();
         const owScreen = $id('overworld-screen');
         if (owScreen) {
           owScreen.style.display = '';
